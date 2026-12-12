@@ -1,4 +1,4 @@
-/* Linux-only timing of exported methods in the unchanged Stage 2 shared object.
+/* Linux-only timing of exported methods in the native simulator library.
    Count outer PIBT searches once, excluding recursive descendants as separate samples. */
 #define _GNU_SOURCE
 #include <dlfcn.h>
@@ -18,7 +18,7 @@ static uint64_t ns(clockid_t id) {
 static void *original(const char *symbol) {
     void *library = dlopen(getenv("STAGE3_ENGINE"), RTLD_NOW | RTLD_NOLOAD);
     void *fn = library ? dlsym(library, symbol) : NULL;
-    if (!fn) { fprintf(stderr, "Stage 3 timer could not resolve %s\n", symbol); abort(); }
+    if (!fn) { fprintf(stderr, "Planning timer could not resolve %s\n", symbol); abort(); }
     return fn;
 }
 void eval_begin(int active) {

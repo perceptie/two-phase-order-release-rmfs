@@ -57,7 +57,7 @@ $$
 $$
 The global, pickup and bank tests apply before release. The ranked path can prefilter initially ineligible candidates. Ordering and changing headroom affect which of the eligible candidates actually enter. For fixed $z,w$, release changes $(X_z,H_w)$ by $(1,\alpha)$, pickup by $(-1,1-\alpha)$, and delivery by $(0,-1)$. Assignment has zero reservation increment.
 
-**Proof of strict complementarity.** With $c_z=1$, no bank limit and enough compatible robots, a sequence of pickups to the same bank frees the single pickup slot after every pickup. Delay deliveries until $N$ compatible orders are loaded. From empty, an additional bank cap $K_w=N-1$ with $\alpha=1$ and $N>1$ excludes that state. Conversely, delay all pickups, let the global cap be nonbinding, and send from one origin to multiple nonempty stations. At bank $w$ the $(j+1)$st reservation with $j$ already present enters iff $\alpha j<K_w$. Exactly $\lceil K_w/\alpha\rceil$ pre-pick jobs fit at that bank. Up to $\min(N,\sum_w\lceil K_w/\alpha\rceil)$ can therefore be *assigned* to pickup in the common origin if dispatch is feasible. A smaller positive pickup cap excludes that concentration. These constructions concern feasible order trajectories and compatible assignments with sufficient space and time. They do not assert a particular experimental run reaches them. For $\alpha<1$, promotions can raise $H_w$ after release even without any new order. ∎
+**Proof of strict complementarity.** With $c_z=1$, a nonbinding global limit, no bank limit and enough compatible robots, a sequence of pickups to the same bank frees the single pickup slot after every pickup. Delay deliveries until $N$ compatible orders are loaded. From empty, an additional bank cap $K_w=N-1$ with $\alpha=1$ and $N>1$ excludes that state. Conversely, delay all pickups, let the global cap be nonbinding, and send from one origin to multiple nonempty stations. At bank $w$ the $(j+1)$st reservation with $j$ already present enters iff $\alpha j<K_w$. Exactly $\lceil K_w/\alpha\rceil$ pre-pick jobs fit at that bank. Up to $\min(N,\sum_w\lceil K_w/\alpha\rceil)$ can therefore be *assigned* to pickup in the common origin if dispatch is feasible. A smaller positive integer pickup cap excludes that concentration. These constructions concern feasible order trajectories and compatible assignments with sufficient space and time. They do not assert a particular experimental run reaches them. For $\alpha<1$, promotions can raise $H_w$ after release even without any new order. ∎
 
 **Balanced occupation.** In a stable or regenerative lossless stream, take finite mean release-to-pick duration $\tau_{\mathrm p,w}$ and pick-to-delivery duration $\tau_{\mathrm l,w}$, including relevant queueing and service. Assume that boundary contributions to time-averaged phase occupation vanish. For long-run delivered throughput $x_w$,
 $$
@@ -203,13 +203,13 @@ There is no monotonicity guarantee for the realized fraction when choices expand
 
 Verified locally on 12 December 2026. The numbered obligations correspond to the included checker. SymPy reduces exact-rational symbolic differences to zero on the stated domains. Each Z3 test first establishes satisfiability of its assumptions and then requires the assumptions plus the negated claim to be unsatisfiable. The finite checks enumerate the implemented guard boundaries. The induction, occupation limit and differential inequality arguments are given above.
 
-From the proof directory, run the following command in an environment with SymPy, z3-solver and NumPy and a built local v3 simulator. Omitting `--native` runs the symbolic, SMT and binary32 checks without the simulator.
+From the proof directory, run the following command in an environment with SymPy, z3-solver and NumPy and a locally built simulator. Omitting `--native` runs the symbolic, SMT and binary32 checks without the simulator.
 
 ~~~sh
 python3 verify_proofs.py --native
 ~~~
 
-Tested with Python 3.12.16 SymPy 1.14.0 Z3 4.15.3. **SymPy 20/20, Z3 31/31, binary32 508788/508788 (508782 guard + 6 dwell).** Six of six additional native smoke examples passed. The check uses the project’s public simulation wrapper and writes no experiment data.
+Rechecked with Python 3.12.14, SymPy 1.14.0 and Z3 5.5.0. **SymPy 20/20, Z3 31/31, binary32 508788/508788 (508782 guard + 6 dwell).** Six of six additional native smoke examples passed. The check uses the project’s public simulation wrapper and writes no experiment data.
 
 | SymPy identity | Z3 obligation |
 |---|---|
@@ -258,21 +258,6 @@ Tested with Python 3.12.16 SymPy 1.14.0 Z3 4.15.3. **SymPy 20/20, Z3 31/31, bina
 
 The native trace uses a synthetic common stream of 24 orders, two origins, 80 robots on W-RMFS-6Z, seed 10002, pickup and nominal drop dwell 4. At the first tick the global cap is 4 or each origin cap is 4, respectively. The causal trace uses native learned mode, identical fixed action-derived caps 8/12 and no elastic binding. One replica has fault dwell 16 from the first review. The checker compares node and edge observations, order events, robot state, remaining dwell, resource observations and causal demand. The first difference at boundary 19 includes an unloading robot whose remaining service is 16 versus 4. These deterministic witnesses check simulator semantics and do not estimate a policy effect.
 
-### Source snapshot
+### Checking the implementation
 
-The relative paths identify the implementation inspected. Digests permit comparison if the experiment workstream later changes the simulator.
-
-| File | SHA-256 |
-|---|---|
-| `src/rmfs_release/simulation.hpp` | `3b94325c9ae3da2c0a5b7ad48230623dab9aa26dfad39cda30a11e097548db1d` |
-| `src/rmfs_release/phase.inc` | `0ee020e3345f9e0436ec2b3b1cbc0221e656ad000f922c76942cf8d8cebeea41` |
-| `src/rmfs_release/resources.inc` | `d6ce0648872c81f4c58b9e85d1ee4e62f1335f9102fd5691b0e9f34f439723a4` |
-| `src/rmfs_release/interface.inc` | `6a0aca6a41f29b6387975937281a4c27405e995803616a5f05b98970fbb9a786` |
-| `src/rmfs_release/api.cpp` | `ea22c9a96ce0a89ea87e1b84077d19e1dbb3c3d7275d4744f715c5f9bf5277f7` |
-| `src/rmfs_release/policy.py` | `2a60094771ed47866b248bb4d4ad528faee0f88e6570efcb1d518108e0b598ed` |
-| `src/rmfs_release/release.py` | `f5bb110dd1f3f4ed695a412aa324cbcafbae1296592a6af3802c98073f2adb83` |
-| `src/rmfs_release/eval/evaluate.py` | `a899c8802a2c5e1436eda871b1abc4e7b6ca37d680c344d54bdd0921a81b4e90` |
-| `src/rmfs_release/libwarehouse_rmfs.so` | `281a9f32bdd01a3fd756fd7e789df1856bdf252742db34e41b56d7b0d4e6066b` |
-| `theory/verify_proofs.py` | `eef7e292a7d2d932a7a87cd9b25645dc7a1f33d79d9e6571e35e0705010559ea` |
-
-> **Version note (post-experiment snapshot alignment):** The digest above for `src/rmfs_release/eval/evaluate.py` reflects the pre-experiment proof-authoring snapshot. During the locked experimental run, `src/rmfs_release/eval/evaluate.py` was updated to SHA-256 `fdf5cf350d3969752c46b107e6c427ef68e66710bb8599b3bc50eba72f81745e` (lines 28 and 78–92 assemble episode events and delegate KPI calculation to `measures` and `utilization` in `src/rmfs_release/metrics.py`, SHA-256 `61af8e91fc57b0fb920e51738578c1978a7dbdae3664390e40d07a91fc6403df`). All nine other snapshot files—including `libwarehouse_rmfs.so`, all C++ core headers/includes, `policy.py`, `release.py`, and `verify_proofs.py`—remain byte-identical, and re-running `verify_proofs.py --native` passes all 20/20 SymPy, 31/31 Z3, 508,788/508,788 binary32, and 6/6 native simulator checks.
+The current [checksum list](../SHA256SUMS) identifies the distributed sources, including the native headers, Python controllers, metrics and this verifier. Build the shared library locally with `make -C src/rmfs_release` and run `python -B theory/verify_proofs.py --native`. The shared library is platform-dependent. The source checksums do not imply that a locally built binary is identical to the one used for the trajectory archive.

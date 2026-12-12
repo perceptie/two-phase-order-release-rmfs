@@ -1,0 +1,278 @@
+{
+  "figure": {
+    "id": "fig02",
+    "venue": "generic",
+    "width": 454,
+    "pad": 3,
+    "pad_top": 25,
+    "pad_bottom": 2,
+    "font": "times"
+  },
+  "panels": [
+    {
+      "id": "timeline",
+      "pad": 0,
+      "gap": 5,
+      "body": [
+        {
+          "row": {
+            "gap": 0,
+            "body": [
+              {
+                "id": "pad",
+                "shape": "spacer",
+                "w": 86,
+                "h": 19
+              },
+              {
+                "id": "q0",
+                "shape": "box",
+                "w": 89,
+                "h": 19,
+                "text": "Pending  (Q)",
+                "size": 9,
+                "fill": "#E7EDF1",
+                "stroke": "#365567",
+                "text_color": "#182F41",
+                "corner": 0,
+                "bold": false
+              },
+              {
+                "id": "q1",
+                "shape": "box",
+                "w": 89,
+                "h": 19,
+                "text": "Released  (U)",
+                "size": 9,
+                "fill": "#D4E6F4",
+                "stroke": "#365567",
+                "text_color": "#182F41",
+                "corner": 0,
+                "bold": false
+              },
+              {
+                "id": "q2",
+                "shape": "box",
+                "w": 89,
+                "h": 19,
+                "text": "Assigned  (I)",
+                "size": 9,
+                "fill": "#D4E6F4",
+                "stroke": "#365567",
+                "text_color": "#182F41",
+                "corner": 0,
+                "bold": false
+              },
+              {
+                "id": "q3",
+                "shape": "box",
+                "w": 89,
+                "h": 19,
+                "text": "Loaded  (L)",
+                "size": 9,
+                "fill": "#F9DECF",
+                "stroke": "#365567",
+                "text_color": "#182F41",
+                "corner": 0,
+                "bold": false
+              }
+            ]
+          }
+        },
+        {
+          "row": {
+            "gap": 0,
+            "body": [
+              {
+                "id": "label0",
+                "shape": "text",
+                "w": 86,
+                "h": 19,
+                "text": "Pickup zone",
+                "size": 9,
+                "fill": "#E7EDF1",
+                "stroke": "#365567",
+                "text_color": "#182F41",
+                "corner": 0,
+                "bold": true
+              },
+              {
+                "id": "space0",
+                "shape": "spacer",
+                "w": 89,
+                "h": 19
+              },
+              {
+                "id": "pick",
+                "shape": "box",
+                "w": 178,
+                "h": 19,
+                "text": "1 slot until pickup",
+                "size": 9,
+                "fill": "#D4E6F4",
+                "stroke": "#365567",
+                "text_color": "#182F41",
+                "corner": 0,
+                "bold": false
+              },
+              {
+                "id": "empty",
+                "shape": "spacer",
+                "w": 89,
+                "h": 19
+              }
+            ]
+          }
+        },
+        {
+          "row": {
+            "gap": 0,
+            "body": [
+              {
+                "id": "label1",
+                "shape": "text",
+                "w": 86,
+                "h": 19,
+                "text": "Bank",
+                "size": 9,
+                "fill": "#E7EDF1",
+                "stroke": "#365567",
+                "text_color": "#182F41",
+                "corner": 0,
+                "bold": true
+              },
+              {
+                "id": "space1",
+                "shape": "spacer",
+                "w": 89,
+                "h": 19
+              },
+              {
+                "id": "pre",
+                "shape": "box",
+                "w": 178,
+                "h": 19,
+                "text": "α before pickup",
+                "size": 9,
+                "fill": "#D1ECE6",
+                "stroke": "#365567",
+                "text_color": "#182F41",
+                "corner": 0,
+                "bold": false
+              },
+              {
+                "id": "post",
+                "shape": "box",
+                "w": 89,
+                "h": 19,
+                "text": "1 after pickup",
+                "size": 9,
+                "fill": "#F9DECF",
+                "stroke": "#365567",
+                "text_color": "#182F41",
+                "corner": 0,
+                "bold": false
+              }
+            ]
+          }
+        },
+        {
+          "row": {
+            "gap": 0,
+            "body": [
+              {
+                "id": "label2",
+                "shape": "text",
+                "w": 86,
+                "h": 19,
+                "text": "Robot",
+                "size": 9,
+                "fill": "#E7EDF1",
+                "stroke": "#365567",
+                "text_color": "#182F41",
+                "corner": 0,
+                "bold": true
+              },
+              {
+                "id": "space2",
+                "shape": "spacer",
+                "w": 178,
+                "h": 19
+              },
+              {
+                "id": "occupied",
+                "shape": "box",
+                "w": 178,
+                "h": 19,
+                "text": "1 robot until delivery",
+                "size": 9,
+                "fill": "#E7EDF1",
+                "stroke": "#365567",
+                "text_color": "#182F41",
+                "corner": 0,
+                "bold": false
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "text": "Arrival",
+      "near": "q0.nw",
+      "dy": -9,
+      "dx": 0,
+      "anchor": "middle",
+      "size": 9,
+      "bold": true,
+      "italic": false,
+      "color": "#182F41"
+    },
+    {
+      "text": "Release and lock bank",
+      "near": "q1.nw",
+      "dy": -9,
+      "dx": 0,
+      "anchor": "middle",
+      "size": 9,
+      "bold": true,
+      "italic": false,
+      "color": "#00776D"
+    },
+    {
+      "text": "Assignment",
+      "near": "q2.nw",
+      "dy": -9,
+      "dx": 0,
+      "anchor": "middle",
+      "size": 9,
+      "bold": true,
+      "italic": false,
+      "color": "#182F41"
+    },
+    {
+      "text": "Pickup",
+      "near": "q3.nw",
+      "dy": -9,
+      "dx": 0,
+      "anchor": "middle",
+      "size": 9,
+      "bold": true,
+      "italic": false,
+      "color": "#182F41"
+    },
+    {
+      "text": "Delivery",
+      "near": "q3.ne",
+      "dy": -9,
+      "dx": -1,
+      "anchor": "end",
+      "size": 9,
+      "bold": true,
+      "italic": false,
+      "color": "#182F41"
+    }
+  ]
+}

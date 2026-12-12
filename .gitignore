@@ -4,7 +4,9 @@ __pycache__/
 *.dylib
 .DS_Store
 .venv/
+.venv-full/
 outputs/
+supplementary/*.spl
 supplementary/*.aux
 supplementary/*.log
 supplementary/*.out

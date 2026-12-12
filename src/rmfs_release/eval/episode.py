@@ -1,4 +1,4 @@
-"""Stage 3 streams, frozen policies, and native controller selection."""
+"""Evaluation streams, frozen policies, and native controller selection."""
 import ctypes as C
 from functools import lru_cache
 from pathlib import Path
@@ -10,11 +10,11 @@ import numpy as np
 
 from registry import (MAIN, XL, KIVA, FLEET, RH, SHORT, WAVE, LONG, RANKED, DWELL, GEO, NAIVE,
                       E2DW, E2RES, EALL, ZONE, DUAL, PHASE, V4, RES, require_run)
-from preflight import ROOT, BASE
+from preflight import ROOT
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 from common import wh, fg, active_banks, configure, INF
 
-CAL = json.loads((ROOT / BASE / "calibration.json").read_bytes())["layouts"]
+CAL = json.loads(fg.SEED_CONFIG.read_bytes())["layouts"]
 wh.lib.v2_rh_detail.argtypes = [wh.P, C.POINTER(C.c_longlong)]
 
 def seed_guard(run):
@@ -99,7 +99,7 @@ def load_model(layout, planner, family, seed, device):
     if family == V4:
         path = ROOT / f"models/flowgate_v4_baseline/full_s{seed}/{source}/best.pt"
     else:
-        path = ROOT / BASE / f"models/flowgate_resmp/{source}/s{seed}/best.pt"
+        path = ROOT / f"models/flowgate_resmp/{source}/s{seed}/best.pt"
     ck = torch.load(path,weights_only=True,map_location="cpu")
     m = wh.map_info(layout)
     if family == V4:

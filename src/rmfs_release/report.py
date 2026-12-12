@@ -1,4 +1,4 @@
-"""Validate run counts and model selection before sealing Stage 2."""
+"""Validate run counts and model selection after training."""
 import csv
 from itertools import product
 import json
@@ -89,7 +89,7 @@ def main():
     (OUT/"training_summary.json").write_text(json.dumps(info,indent=2)+"\n")
     lines=["# Calibration and policy training summary","",
            f'{len(cal)} balanced calibration runs covered five layouts. Ten learners completed 120 updates each. The six sibling rollouts in each training group shared an order stream.',
-           "",f'{info["training_episodes"]:,} training episodes and {info["validation_episodes"]:,} validation episodes drained. Forty initial R1 comparisons and {info["r1_selected_exact"]}/40 selected-model R1 comparisons matched the immediate-release reference. Both causal checks passed. Twelve paired replays matched event and robot digests, with {info["audited_v3_robot_ticks"]:,} v3 robot-ticks and zero vertex collisions or swaps.',"",
+           "",f'{info["training_episodes"]:,} training episodes and {info["validation_episodes"]:,} validation episodes drained. Forty initial R1 comparisons and {info["r1_selected_exact"]}/40 selected-model R1 comparisons matched the immediate-release reference. Both causal checks passed. Twelve paired replays matched event and robot digests, with {info["audited_v3_robot_ticks"]:,} robot-ticks and zero vertex collisions or swaps.',"",
            "| Planner | Initial seed | Selected update | Validation O2D (ticks) |","|---|---:|---:|---:|"]
     lines.extend(f'| {r["planner"]} | {r["seed"]} | {r["best_update"]} | {r["score"]:.3f} |' for r in summary)
     (OUT/"TRAINING_REPORT.md").write_text("\n".join(lines)+"\n")

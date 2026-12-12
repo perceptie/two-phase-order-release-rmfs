@@ -80,9 +80,9 @@ def regime_end(regime, horizon):
 
 def check_stage2_seed(layout, seed):
     if not isinstance(seed, (int, np.integer)) or not (0 <= seed <= 10003):
-        raise ValueError("seed outside Stage 2 allowlist")
+        raise ValueError("seed outside training and validation allowlist")
     if seed < 10000 and layout != "W-RMFS-6Z":
-        raise ValueError("Stage 2 training is 6Z only")
+        raise ValueError("training is restricted to 6Z")
 
 
 def generate_stream(layout, regime, seed, horizon=600, demand_scale=1.0, saturated=False,

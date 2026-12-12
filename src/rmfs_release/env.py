@@ -80,7 +80,7 @@ def stream(split, layout, regime, seed):
     if split == "train" and 0 <= seed < 10000 and layout == MAIN:
         return train_stream(layout,regime,seed)
     if split != "tune" or seed not in range(10000,10004) or layout != MAIN or regime not in wh.REGIMES:
-        raise ValueError(f"invalid Stage 2 stream: {split} {layout} {regime} {seed}")
+        raise ValueError(f"invalid training or validation stream: {split} {layout} {regime} {seed}")
     end = 600 if regime == wh.REGIMES[0] else 450
     orders = wh.generate_stream(layout,regime,seed,600,arrival_rates=calibration()["rates"][regime])
     return orders[orders[:,3] < end], end

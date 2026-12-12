@@ -1,4 +1,4 @@
-"""Paths and atomic artifacts in the isolated v3 tree."""
+"""Paths and atomic artifacts for evaluation data."""
 from pathlib import Path
 import json
 import tempfile

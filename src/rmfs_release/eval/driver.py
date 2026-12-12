@@ -1,4 +1,4 @@
-"""Execute the preregistered v3 grid with a native simulation process per available CPU."""
+"""Execute the original registered grid with a native simulation process per available CPU."""
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 import hashlib

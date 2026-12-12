@@ -1,4 +1,4 @@
-"""Uncontended Stage 3 latency benchmark on resident FP32 input tensors."""
+"""Uncontended inference latency benchmark on resident FP32 input tensors."""
 import csv
 import os
 import subprocess

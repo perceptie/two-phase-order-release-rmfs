@@ -1,4 +1,4 @@
-"""Stage 3 design. Importing this module never loads a simulator or generates orders."""
+"""Evaluation design. Importing this module never loads a simulator or generates orders."""
 from collections import defaultdict
 from dataclasses import dataclass
 from functools import lru_cache
@@ -86,7 +86,7 @@ def design(sensitivity=False):
 
 def require_run(run):
     if run not in registry():
-        raise ValueError(f"Unregistered v3 episode: {run}")
+        raise ValueError(f"Unregistered episode: {run}")
     return registry()[run]
 
 

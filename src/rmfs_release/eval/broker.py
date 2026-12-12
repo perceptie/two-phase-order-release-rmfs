@@ -1,4 +1,4 @@
-"""One GPU context serves the fixed six-row Stage 2 actor to five simulation clients."""
+"""One GPU context serves the fixed six-row training actor to five simulation clients."""
 from functools import lru_cache
 import multiprocessing.connection as ipc
 import os
@@ -31,7 +31,7 @@ def cuda_owner(uuid,connections,control,ready):
             shapes[shape]=[key,policy]
         current,policy=shapes[shape]
         if current!=key:
-            # load_state_dict copies parameter values in place, as does Stage 2 Adam.
+            # load_state_dict copies parameter values in place, as does the Adam optimizer.
             policy.model.load_state_dict(weights(*key))
             shapes[shape][0]=key
         xb,eb=np.repeat(x[None],6,axis=0),np.repeat(e[None],6,axis=0)

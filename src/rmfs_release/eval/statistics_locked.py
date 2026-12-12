@@ -1,4 +1,4 @@
-"""The 110 fixed comparisons, with independent paired test seeds as the sampling units."""
+"""The 164 fixed comparisons, with independent paired test seeds as the sampling units."""
 import itertools
 import json
 from collections import Counter
@@ -11,8 +11,7 @@ from registry import (SHORT, WAVE, FAULT, HEALTH, RANKED, IMM, ZONE, V4, RES, E2
 from preflight import OUT, store
 from preflight import BASE,ROOT
 from hashlib import sha256
-ADD=ROOT/BASE/"data/calibration/statistical_families.json"
-from collect import csvout
+ADD=ROOT/BASE/"calibration/statistical_families.json"
 
 FIXED = 20261212
 KEY = ["suite","layout","planner","regime","method","model_seed","seed"]
@@ -68,7 +67,8 @@ def holm(rows,key,out):
 
 
 def seed_frames(lower_bound=False):
-    raw=pd.read_csv(OUT/"per_run.csv")
+    source = OUT/"per_run.csv"
+    raw=pd.read_csv(source if source.exists() else OUT/"per_run.csv.gz")
     if lower_bound:
         for c in pd.read_csv(OUT/"censoring.csv").itertuples():
             unique=(raw.layout==c.layout)&(raw.planner==c.planner)&(raw.regime==c.regime)&(raw.seed==c.seed)&(raw.method==c.method)&(raw.model_seed==c.model_seed)
@@ -154,6 +154,7 @@ def test_all(ext):
 
 
 def main():
+    from collect import csvout
     raw,ext=seed_frames()
     from economics import add_switching_price
     raw=add_switching_price(raw,["layout","planner","regime","seed","model_seed"])

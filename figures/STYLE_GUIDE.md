@@ -1,34 +1,29 @@
-# Unified Visual System and Figure Specifications
+# Figure sources and rendering
 
-## 1. Figure Inventory
+The seven article figures and five supplement figures use a common width of approximately 160 mm. They are numbered separately. The released PDFs in [pdf](pdf) are the typeset versions.
 
-All 12 figures share a unified typographic scale, colorblind-safe method encoding, and 164 mm full-width layout aligned to the Elsevier `elsarticle` (`3p,times,10pt`) print text width:
+| Figure | Reading the display | Primary source |
+|---|---|---|
+| 1 | Six-zone layout and the time course of one slowdown. The positions of vehicles illustrate the setting. | [Blender scene](src/warehouse.blend), [geometry](src/map_6z_geom.json) and [paired traces](../data/diagnostics) |
+| 2 | Order states and reservation durations share an event axis. Widths are schematic. | [Editable PowerPoint](src/fig02.pptx) |
+| 3 | Matched changes in T2, with pointwise BCa intervals. | [Locked tests](../data/locked/stats_tables.csv) |
+| 4 | Delivery time in the slowdown minus the corresponding normal replay by original destination. | [Suite means](../data/locked/suite_tables.csv) |
+| 5 | Absolute backlog by phase in successive windows. Compare heights within planner. | [Phase counts](../data/locked/phase_windows_per_run.csv) |
+| 6 | Cross-layout effects in ticks, with separate scales for each outcome. N/A means no registered comparison. | [Locked tests](../data/locked/stats_tables.csv) |
+| 7 | Affine costs and exact changes of minimizing rule. Intersections above the minimum do not split the colored intervals. | [Concentration sweep](../data/sensitivity/s3_flexibility_concentration.csv) |
+| S1 | Order review every tick and optional policy updates every 20 ticks. | [Editable PowerPoint](src/figS1.pptx) |
+| S2 | Fleet size under fixed release settings. | [Fleet sweep](../data/sensitivity/s1_fleet_mfd.csv) |
+| S3 | Signed delay increments with a common scale. Cells below zero use a warm fill. | [Service sweep](../data/sensitivity/s2_disruption_surface.csv) |
+| S4 | Tested wave intervals and bank multipliers. Circles mark observed minima. | [Intervals](../data/sensitivity/s4a_wave_vs_waveless.csv) and [multipliers](../data/sensitivity/s4b_12z_scaling.csv) |
+| S5 | Median and 95th percentile forward times, plus a separate mean planning time per tick. | [Inference](../data/locked/latency.csv) and [planning](../data/locked/planning_times.csv) |
 
-| Fig. | Description | Medium | Target Width × Height (mm) |
-|---|---|---|---|
-| 1 | Orthographic 3D RMFS warehouse schematic + paired L2 contagion trace | Blender 5.2.2 LTS + Matplotlib vector | `164 × 82` |
-| 2 | Three-tier two-timescale WCS control and `FlowGate-ResMP` architecture | Native editable PowerPoint (`.pptx`) → vector PDF | `164 × 100` |
-| 3 | Matched-rank $2 \times 2$ mechanistic gate ablation (`T2`/`F2`) | Matplotlib vector PDF/SVG | `164 × 80` |
-| 4 | Continuous-wave pipeline occupancy, fleet time split, and `OTDR@450` | Matplotlib vector PDF/SVG | `164 × 104` |
-| 5 | Three-tier `L2` fault-containment resilience plane ($\Delta_0$ vs. $\Delta_{\mathrm{H}}$) | Matplotlib vector PDF/SVG | `164 × 102` |
-| 6 | Five-topology floorplan strip and 20-seed zero-shot transfer forest plot | Matplotlib vector PDF/SVG | `164 × 94` |
-| 7 | Cross-planner validation under rolling-horizon `RHCR-PP` (`T5`/`T6`) | Matplotlib vector PDF/SVG | `164 × 70` |
-| 8 | Fleet-sizing macroscopic congestion curves (`S1`, $N \in [80, 240]$) | Matplotlib vector PDF/SVG | `164 × 82` |
-| 9 | Workstation disruption severity × duration contagion heatmap (`S2`) | Matplotlib vector PDF/SVG (`TwoSlopeNorm`) | `164 × 82` |
-| 10 | Regime-dependent tuning mismatch in wave release and 360-AMR bank caps (`S4`) | Matplotlib vector PDF/SVG | `164 × 86` |
-| 11 | Flexibility spectrum ($k \in \{1,2,3,\mathrm{All}\}$) and switching-cost frontier (`S3`) | Matplotlib vector PDF/SVG | `164 × 104` |
-| 12 | Five-layout two-clock WCS computational budget (`T7`) | Matplotlib vector PDF/SVG | `164 × 70` |
+## Regeneration
 
-## 2. Cross-Figure Design Tokens
+From the repository root run `python -B scripts/build_all_figures.py`. The [plotting code](scripts/plots.py) generates ten data figures. The driver exports the two native PowerPoint drawings using `soffice` with an isolated user profile. Poppler's `pdftoppm` renders the proofs. The default output is `outputs/figures/`. Set `RMFS_FIG_OUT` to change it.
 
-- **Typography:** Embedded `Times New Roman` TrueType subsets (`pdf.fonttype = 42`, `mathtext.fontset = 'stix'`), zero Type 3 fonts across all 12 figures.
-- **Colorblind-Safe Method Grammar (with redundant marker and dash encoding for grayscale print legibility):**
-  - `Immediate` (`Imm`): Slate `#566573`, marker `x`, dotted
-  - `Wave-Batch` (`Wave`): Plum `#78578D`, marker `v`, long dash-dot
-  - `CONWIP`: Deep Amber `#AF7300`, marker `D`, long-dash
-  - `WLC-Norm` (`WLC`): Steel Blue `#577B95`, marker `p`, dash-dot-dot
-  - `ZoneCap` (`Zone`): Vermilion `#D55E00`, marker `s`, short-dash
-  - `AdaptiveDwell` (`AD` / `GeoBank-AD`): Editorial Teal `#007F70`, marker `^`, dash-dot
-  - `FlowGate-ResMP` (`ResMP`): Ocean Blue `#0072B2`, marker `o`, solid
-  - `Elastic2-ResMP` (`E2R`): Deep Navy `#193A56`, marker `h`, bold solid
-- **Accessibility & Contrast:** Charcoal `#25323D` text on pure white `#FFFFFF`, open top/right spines (`0.65 pt`), subtle `#E2E8F0` grid (`0.4 pt`). All 120 heatmap cells and 5 panel titles in Fig. 9 satisfy WCAG 2.2 AA contrast ($\ge 4.5{:}1$) in both color and grayscale rendering (minimum measured cell contrast `5.15:1` color / `5.12:1` grayscale).
+* The statistical figures use Times New Roman at 8.5–10 pt with smaller numbers inside the heatmap. The code falls back to DejaVu Serif when Times New Roman is unavailable. Install Times New Roman locally for a matching PowerPoint export. Fonts are not redistributed.
+* Ink is #182F41. Blue #245481, teal #00776D, rust #B44722, violet #734487 and grey #627180 distinguish series. Dashes, marker shapes, direct labels and lightness provide additional cues. The heatmap selects black or white numerals using the fill luminance.
+* [PowerPoint sources](src) contain editable text and shapes. The JSON files record the CVPR-Figure layouts. They are optional design sources. After a fresh layout export of S1, apply `python figures/src/fit_titles.py path/to/figS1.pptx` to set the title boxes inside the slide. The released deck already contains this adjustment.
+* To recreate the scene with Blender, run `blender --background --python figures/src/warehouse.py`. The script builds the warehouse from the released map and saves the scene and rendered image under the output directory. The plotting code reads the archived [render](src/warehouse.png) so ordinary figure builds do not need Blender.
+
+Inspect every PDF in color and grayscale at print size before replacing an archived file. A different renderer can change glyph metrics and antialiasing.

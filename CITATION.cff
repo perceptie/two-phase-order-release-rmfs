@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Two-Phase Order Release and Flexible Workstation Binding for Congestion Containment in Robotic Mobile Fulfillment Systems"
+title: "Who waits when a workstation slows down? Order release and reassignment in robotic mobile fulfillment systems"
 message: "If you use this code, trained checkpoints, datasets, or proof-verification suite, please cite the accompanying manuscript."
 type: software
 authors:
