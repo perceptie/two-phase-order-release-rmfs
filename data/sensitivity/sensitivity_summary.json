@@ -1,0 +1,106 @@
+{
+  "episodes": 16620,
+  "counts": {
+    "S2": 6240,
+    "S1": 4500,
+    "S3": 3360,
+    "S4a": 1680,
+    "S4b": 840
+  },
+  "censored": 0,
+  "uncompleted_orders": 0,
+  "native_verified_robot_ticks": 4895706400,
+  "independently_audited_robot_ticks": 5189280,
+  "headline_comparisons": [
+    {
+      "suite": "S1",
+      "planner": "PIBT",
+      "scenario": "AdaptiveDwell L1 N 80 to 240",
+      "metric": "throughput",
+      "first": 0.7948125,
+      "second": 1.1496875,
+      "difference": 0.35487499999999994
+    },
+    {
+      "suite": "S2",
+      "planner": "PIBT",
+      "scenario": "AdaptiveDwell 500-tick fault dwell 8 to 24",
+      "metric": "l2_bank0_net_delay",
+      "first": 97.70355700524392,
+      "second": 275.56117531178006,
+      "difference": 177.85761830653615
+    },
+    {
+      "suite": "S4a",
+      "planner": "PIBT",
+      "scenario": "L1 wave interval 60 to 300",
+      "metric": "mean_o2d",
+      "first": 634.015761693732,
+      "second": 795.8973832451427,
+      "difference": 161.88162155141072
+    },
+    {
+      "suite": "S4b",
+      "planner": "PIBT",
+      "scenario": "12Z L1 bank multiplier 0.75 to 2.0",
+      "metric": "mean_o2d",
+      "first": 416.1217342664019,
+      "second": 553.7102005860146,
+      "difference": 137.58846631961268
+    },
+    {
+      "suite": "S3",
+      "planner": "PIBT",
+      "scenario": "L2 p_hot 0.85 fixed to k=2",
+      "metric": "mean_o2d",
+      "first": 481.9046142664705,
+      "second": 310.3264473620926,
+      "difference": -171.5781669043779
+    },
+    {
+      "suite": "S1",
+      "planner": "TG-PIBT",
+      "scenario": "AdaptiveDwell L1 N 80 to 240",
+      "metric": "throughput",
+      "first": 0.96775,
+      "second": 1.354875,
+      "difference": 0.38712500000000005
+    },
+    {
+      "suite": "S2",
+      "planner": "TG-PIBT",
+      "scenario": "AdaptiveDwell 500-tick fault dwell 8 to 24",
+      "metric": "l2_bank0_net_delay",
+      "first": 99.60693934024299,
+      "second": 271.13135809254175,
+      "difference": 171.52441875229874
+    },
+    {
+      "suite": "S4a",
+      "planner": "TG-PIBT",
+      "scenario": "L1 wave interval 60 to 300",
+      "metric": "mean_o2d",
+      "first": 1071.2025601696146,
+      "second": 1019.472006820575,
+      "difference": -51.73055334903961
+    },
+    {
+      "suite": "S4b",
+      "planner": "TG-PIBT",
+      "scenario": "12Z L1 bank multiplier 0.75 to 2.0",
+      "metric": "mean_o2d",
+      "first": 548.168625353382,
+      "second": 535.7480457037364,
+      "difference": -12.420579649645674
+    },
+    {
+      "suite": "S3",
+      "planner": "TG-PIBT",
+      "scenario": "L2 p_hot 0.85 fixed to k=2",
+      "metric": "mean_o2d",
+      "first": 404.597395769657,
+      "second": 272.94379370488593,
+      "difference": -131.65360206477106
+    }
+  ]
+}

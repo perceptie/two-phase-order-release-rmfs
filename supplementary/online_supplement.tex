@@ -1,0 +1,170 @@
+\documentclass[3p,times,10pt]{elsarticle}
+
+\usepackage[utf8]{inputenc}
+\renewcommand{\ttdefault}{txtt}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,tabularx,multirow}
+\usepackage{xcolor}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=NavyBlue,citecolor=NavyBlue,urlcolor=NavyBlue,
+            pdfauthor={Zixi Wang and Weimin Wu},
+            pdftitle={Online Technical Supplement: Two-Phase Order Release and Flexible Workstation Binding in RMFS}]{hyperref}
+
+\definecolor{NavyBlue}{HTML}{1F4E79}
+\setstretch{1.06}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\newcommand{\cZ}{\mathcal{Z}}
+\newcommand{\cW}{\mathcal{W}}
+
+\journal{Transportation Research Part E: Logistics and Transportation Review}
+
+\begin{document}
+
+\begin{frontmatter}
+\title{Online Technical Supplement: Two-Phase Order Release and Flexible Workstation Binding for Congestion Containment in Robotic Mobile Fulfillment Systems}
+\author[zju]{Zixi Wang}
+\author[zju]{Weimin Wu}
+\address[zju]{Zhejiang University, Hangzhou, China}
+\end{frontmatter}
+
+\noindent This Online Technical Supplement accompanies the manuscript \emph{Two-Phase Order Release and Flexible Workstation Binding for Congestion Containment in Robotic Mobile Fulfillment Systems}. It provides: (i)~extended benchmark geometry and calibration details across all five warehouse layouts (Section~\ref{sec:s_cal}), (ii)~complete \textsc{FlowGate-ResMP} macrograph feature and training hyperparameter specifications (Section~\ref{sec:s_arch}), (iii)~executable proof-verification certificates for Theorems~1--4 and Proposition~5 (Section~\ref{sec:s_proofs}), (iv)~the complete 164-contrast Holm-corrected statistical audit across Families~\texttt{F1--F6} (Section~\ref{sec:s_stats}), (v)~extended managerial sensitivity tables for Suites~\texttt{S1--S4} (Section~\ref{sec:s_sens}), and (vi)~replication package documentation (Section~\ref{sec:s_repo}). Complete source code, trained model checkpoints, datasets, editable figures, and proof-verification scripts are available at \url{https://github.com/perceptie/two-phase-order-release-rmfs}.
+
+\section{Benchmark layouts and balanced calibration protocol}
+\label{sec:s_cal}
+
+All five warehouse layouts operate on discrete 4-connected grids with collision-free vertex and edge-swap constraints, pod pickup dwell $4$~ticks, and nominal station unload dwell $4$~ticks. Prior to policy training or evaluation, 360 balanced-demand calibration simulations (5 layouts $\times$ 3 motion planners $\times$ 6 global \textsc{CONWIP} limits $\times$ 4 tuning seeds \texttt{10000--10003}, 1,200~ticks each, throughput measured over $(300,1200]$) determine the throughput-maximizing \textsc{CONWIP} limit $C_{\mathrm{wip}}$ and balanced throughput $\mu_{\mathrm{bal}}$ of every layout--planner pair. Table~\ref{tab:s_cal} summarizes all calibrated capacity targets and arrival parameters.
+
+\begin{table}[htbp]
+\centering
+\caption{Benchmark geometry, calibrated \textsc{CONWIP} limits, balanced throughputs $\mu_{\mathrm{bal}}$, and continuous-wave (\texttt{L1}) arrival rates ($0.90\,\mu_{\mathrm{bal}}$).}
+\label{tab:s_cal}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Layout & Grid & Walkable & Pods & Zones / Banks & Fleet $N$ & $C_{\mathrm{wip}}$ & \multicolumn{3}{c}{$\mu_{\mathrm{bal}}$ (orders/tick)} \\
+\cmidrule(lr){8-10}
+ & ($W{\times}H$) & cells & & (Station cells) & & & \textsc{PIBT} & \textsc{TG-PIBT} & \textsc{RHCR-PP} \\
+\midrule
+\texttt{W-RMFS-6Z} & $26\times 34$ & 596 & 288 & 6 / 6 (12) & 160 & 144 & 1.4158 & 1.7939 & 1.1914 \\
+\texttt{W-RMFS-Narrow} & $26\times 33$ & 570 & 288 & 6 / 3 (6) & 160 & 144 & 0.9283 & 0.9858 & 0.6914 \\
+\texttt{W-RMFS-8Z} & $35\times 34$ & 806 & 384 & 8 / 8 (16) & 240 & 216 & 1.9103 & 2.3219 & 1.5519 \\
+\texttt{W-RMFS-12Z} & $37\times 48$ & 1,200 & 576 & 12 / 8 (16) & 360 & 324 & 2.0714 & 2.5844 & 1.6967 \\
+\texttt{W-Kiva-Asym} & $31\times 34$ & 694 & 360 & 6 / 6 (12) & 160 & 144 & 1.6961 & 1.8133 & 1.3208 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Controller architecture, macrograph features, and training hyperparameters}
+\label{sec:s_arch}
+
+\textsc{FlowGate-ResMP} uses a 3-layer edge-conditioned Graph Attention Network~v2 (\textsc{GATv2}) backbone (456,071 shared parameters; 4 attention heads; hidden width 128; LayerNorm + SiLU residual feed-forward layers; attention-pooled global context) evaluated every 20~ticks. Each macrograph node receives 49 causal features (23 simulator flow/occupancy/remaining-service features, 9 causal demand/idle features, plus normalized pickup and bank reservations $X_z/a_z$, $H_w/a_w^{\mathrm{eff}}$, dwell ratio $\widehat{d}_w/4$, pending primary demand $Q_w/a_w^{\mathrm{eff}}$, and structural indicators); each directed corridor edge receives 4 structural features (forward flow, reverse flow, opposing count, capacity). Live capacity heads zero-initialize feature weights with biases $-0.5108256$ (pickup) and $+0.5877867$ (nominal bank) so deterministic initial multipliers equal $1.00\times$ the analytical anchors $(a_z, a_w)$. Table~\ref{tab:s_hp} lists the complete training and evaluation hyperparameters.
+
+\begin{table}[htbp]
+\centering
+\caption{Training, anchor, and evaluation protocol hyperparameters.}
+\label{tab:s_hp}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Parameter & Value / Specification \\
+\midrule
+Nominal anchors $(c_{\mathrm{base}}, b_{\mathrm{base}}, \alpha_0)$ & $(40, 48, 1)$ for \textsc{PIBT} and \textsc{RHCR-PP}; $(30, 24, 7/20)$ for \textsc{TG-PIBT} \\
+Geometry-scaled anchors & Pickup $a_z = c_{\mathrm{base}}\,\mathrm{cap}_z / 24$; Bank $a_w = b_{\mathrm{base}} |\cZ| / |\cW|$ \\
+Causal dwell observer & EWMA $e_w \leftarrow 0.75\,e_w + 0.25\,d$ ($e_w(0)=4$); $\widehat{d}_w(t) = \max(e_w(t), \max_i(t-s_i+r_i(t)))$; $\kappa_w = \min(1, 4/\max(4,\widehat{d}_w))$; $K_w(t) = \max(4,\operatorname{lround}(b_w \kappa_w))$ \\
+Load-gate neutral bypass & $g = \max(\operatorname{clip}((p_{\mathrm{orig}}-2.0)/0.5,0,1), \operatorname{clip}((p_{\mathrm{bank}}-1.10)/0.25,0,1))$; neutral caps $c_z=3\,\mathrm{cap}_z$, $b_w=\max(256,\operatorname{rint}(4a_w))$, $\psi_v=0$ when $g=0$ \\
+Live residual bounds & Pickup $[0.40, 2.00]\,a_z$; nominal bank $[0.55, 1.25]\,a_w$; shadow price $\psi_v = 8g u_v^{\psi}$ \\
+PPO + gSDE training & 5 training seeds $\{731, 1731, 2731, 3731, 4731\}$ per priority planner; 120 PPO updates on \texttt{W-RMFS-6Z} (\texttt{R1--R6}); 6 parallel rollouts per stream (3 antithetic noise pairs); KL early stop $0.015$; objective $-(\overline{\text{O2D}} + 0.15\,\text{P95} + 0.10\,\text{clearance} + \text{censor\_penalty})$ \\
+Validation selection & 13 rounds $\times$ 24 validation episodes per model on \texttt{W-RMFS-6Z} (40/40 \texttt{R1} exact parity required) \\
+Statistical inference & 164 pre-registered contrasts across 6 families (\texttt{F1--F6}); 10,000-draw 95\% BCa intervals; dual-test significance requiring both exact sign-flip and Wilcoxon Holm-adjusted $p < 0.05$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Executable proof verification certificate}
+\label{sec:s_proofs}
+
+Full analytical proofs of Theorems~1--4 and Proposition~5 appear in Appendix~A of the main manuscript and in \texttt{theory/PROOFS\_DOSSIER.md}. Running \texttt{python3 -B theory/verify\_proofs.py -{}-native} executes four automated check layers directly against the compiled C++17 simulator (\texttt{libwarehouse\_rmfs.so}):
+\begin{itemize}
+\item \textbf{Exact rational symbolic checks (SymPy): 20/20 PASS} --- verifying Little's Law occupation identities, saturated-apron waiting bounds, flow-transfer corridor equivalences, and Proposition~5 break-even, priority-slope, and strict $k=2$ dominance band identities across positive, zero, and negative crossing regimes.
+\item \textbf{Satisfiability modulo theories checks (Z3 SMT): 31/31 PASS} --- verifying backlog conservation, healthy-cohort positive-part bounds, gate complementarity constructions, dwell monotonicity, finite drainage invariants, and fluid Lyapunov inequalities.
+\item \textbf{Exhaustive binary32 machine-arithmetic checks: 508,788/508,788 PASS} --- checking 507,764 boundary shell compositions and 1,018 pure-predecessor states across all 1,018 $(\alpha_0, K_{\max}) \in \{1, 7/20\} \times \{4, \ldots, 512\}$ pairs under both separate rounding and fused multiply-add, plus 6 dwell-rounding edge cases.
+\item \textbf{Native C++17 simulator witnesses: 6/6 PASS} --- verifying \textsc{CONWIP} and \textsc{ZoneCap} tick-0 release counts and exact causal observable prefix identity across both priority planners through tick~18 prior to the first unequal service-entry observation at boundary~19.
+\end{itemize}
+
+\section{Complete 164-contrast Holm statistical audit (\texttt{F1--F6})}
+\label{sec:s_stats}
+
+Across 24,767 locked trajectories ($9.71 \times 10^9$ native-checked and $662.79 \times 10^6$ independently audited robot-ticks; 0 censored runs, 0 collisions) and 16,620 sensitivity trajectories ($4.90 \times 10^9$ native-checked and $5.19 \times 10^6$ independently audited robot-ticks; 0 censored runs, 0 collisions), Table~\ref{tab:s_holm} summarizes all six pre-registered hypothesis families and every significant reversal. Full per-contrast mean differences, 95\% BCa intervals, win counts, and Holm-adjusted $p$-values are archived in \texttt{data/locked/stats\_tables.csv}.
+
+\begin{table}[htbp]
+\centering
+\caption{Complete family-wise Holm statistical summary across all 164 pre-registered contrasts (\texttt{F1--F6}).}
+\label{tab:s_holm}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabularx}{\linewidth}{@{}llccc>{\raggedright\arraybackslash}X@{}}
+\toprule
+Family & Scope & Contrasts & Fav. / Rev. / NS & Dual-test Holm & Significant reversals (exact mean diff., 95\% BCa, wins) \\
+\midrule
+\texttt{F1} & \texttt{T1} \texttt{6Z} short shocks (\texttt{R1--R6}) & 22 & 19 / 0 / 3 & $p < 0.05$ & None \\
+\texttt{F2} & \texttt{T2} $2\times 2$ mechanistic ablation & 14 & 14 / 0 / 0 & $p = 8.54\times 10^{-4}$ & None \\
+\texttt{F3} & \texttt{T3} \texttt{6Z} lifelong (\texttt{L1}, \texttt{L2}) & 66 & 62 / 1 / 3 & $p < 0.05$ & \texttt{6Z/TG L1}: \textsc{ResMP}$-$\textsc{AD} ($+6.05$, $[+3.37,+9.32]$, 3/20) \\
+\texttt{F4} & \texttt{T4} multi-layout transfer (\texttt{Narrow, 8Z, 12Z}) & 30 & 22 / 2 / 6 & $p < 0.05$ & \texttt{Narrow/PIBT} Short: \textsc{ResMP}$-$\textsc{ZoneCap} ($+8.11$, $[+5.42,+10.50]$, 2/20); \texttt{12Z/PIBT L1}: \textsc{GeoBank-AD}$-$\textsc{PhaseCap} ($+52.22$, $[+48.26,+56.47]$, 0/20) \\
+\texttt{F5} & \texttt{T5} \texttt{W-Kiva-Asym} (3 planners) & 20 & 20 / 0 / 0 & $p < 0.05$ & None \\
+\texttt{F6} & \texttt{T6} \texttt{6Z} \textsc{RHCR-PP} cross-planner & 12 & 9 / 1 / 2 & $p < 0.05$ & \texttt{6Z/RHCR L1}: \textsc{ResMP}$-$\textsc{AD} ($+20.87$, $[+14.22,+27.62]$, 0/15) \\
+\midrule
+\textbf{Total} & \textbf{All six families (\texttt{F1--F6})} & \textbf{164} & \textbf{146 / 4 / 14} & --- & \textbf{All 4 reversals mapped to WCS fallback rules in Table~7} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Extended managerial sensitivity tables (\texttt{S1--S4})}
+\label{sec:s_sens}
+
+Table~\ref{tab:s_s3} reports the exact piecewise-linear lower-envelope switching thresholds across all eight \texttt{6Z L2} and eight \texttt{6Z L1} cells of Suite~\texttt{S3} within the fixed four-policy \textsc{AdaptiveDwell} family ($k \in \{1, 2, 3, \mathrm{All}\}$, $\gamma = 0$, 10 paired seeds per cell). Complete tabular records for Suites~\texttt{S1--S4} (16,620 runs) are distributed in \texttt{data/sensitivity/}.
+
+\begin{table}[htbp]
+\centering
+\caption{Suite~\texttt{S3} exact lower-envelope optimal regimes within the four-policy \textsc{AdaptiveDwell} family ($k \in \{1,2,3,\mathrm{All}\}$, $\gamma = 0$, \texttt{W-RMFS-6Z}). Displayed thresholds are rounded to two decimals; envelope evaluation uses unrounded means.}
+\label{tab:s_s3}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{@{}lcll@{}}
+\toprule
+Regime & $p_{\mathrm{hot}}$ & \textsc{PIBT} optimal policy intervals over $\rho \ge 0$ & \textsc{TG-PIBT} optimal policy intervals over $\rho \ge 0$ \\
+\midrule
+\texttt{L2} & 0.20 & \texttt{All} $[0,33.57)$; $k{=}2$ $(33.57,139.71)$; Fixed $>139.71$ & \texttt{All} $[0,10.50)$; $k{=}2$ $(10.50,87.44)$; Fixed $>87.44$ \\
+\texttt{L2} & 0.40 & \texttt{All} $[0,141.25)$; $k{=}2$ $(141.25,248.17)$; Fixed $>248.17$ & \texttt{All} $[0,87.32)$; $k{=}2$ $(87.32,156.56)$; Fixed $>156.56$ \\
+\texttt{L2} & 0.65 & \texttt{All} $[0,336.77)$; Fixed $>336.77$ ($k{=}2$ vanished) & \texttt{All} $[0,258.43)$; Fixed $>258.43$ ($k{=}2$ vanished) \\
+\texttt{L2} & 0.85 & \texttt{All} $[0,369.18)$; Fixed $>369.18$ ($k{=}2$ vanished) & \texttt{All} $[0,346.67)$; Fixed $>346.67$ ($k{=}2$ vanished) \\
+\midrule
+\texttt{L1} & 0.20 & $k{=}3$ $[0,5.61)$; $k{=}2$ $(5.61,44.40)$; Fixed $>44.40$ & \texttt{All} $[0,24.48)$; $k{=}3$ $(24.48,43.02)$; $k{=}2$ $(43.02,88.85)$; Fixed $>88.85$ \\
+\texttt{L1} & 0.40 & \texttt{All} $\to$ Fixed direct switch ($k{=}2,3$ vanished) & \texttt{All} $\to$ Fixed direct switch ($k{=}2,3$ vanished) \\
+\texttt{L1} & 0.65 & \texttt{All} $\to$ Fixed direct switch ($k{=}2,3$ vanished) & \texttt{All} $\to$ Fixed direct switch ($k{=}2,3$ vanished) \\
+\texttt{L1} & 0.85 & \texttt{All} $\to$ Fixed direct switch ($k{=}2,3$ vanished) & \texttt{All} $\to$ Fixed direct switch ($k{=}2,3$ vanished) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Replication package guide}
+\label{sec:s_repo}
+
+The public repository \url{https://github.com/perceptie/two-phase-order-release-rmfs} contains:
+\begin{itemize}
+\item \texttt{src/rmfs\_release/}: C++17 collision-free RMFS engine (\texttt{make} builds \texttt{libwarehouse\_rmfs.so}), Python controllers, PPO+gSDE training, and locked/sensitivity evaluation pipelines.
+\item \texttt{models/}: All 10 trained \textsc{FlowGate-ResMP} checkpoints (5 seeds $\times$ 2 priority planners, plus training/selection curves) and 6 single-phase \textsc{FlowGate-v4} baseline checkpoints.
+\item \texttt{data/}: Complete calibration JSON/CSV, all 41,387 run-level records (\texttt{per\_run.csv.gz}), 164-contrast Holm inference tables, SLA summaries, timing logs, diagnostics, and economic frontiers.
+\item \texttt{theory/}: Mathematical dossier (\texttt{PROOFS\_DOSSIER.md}) and executable verifier (\texttt{verify\_proofs.py}).
+\item \texttt{figures/}: All 12 publication-ready vector PDFs, editable PowerPoint (\texttt{fig2\_architecture.pptx}) and Blender (\texttt{fig1\_blender\_scene.blend}) sources, style guide, and Python regeneration scripts.
+\item \texttt{scripts/}: \texttt{verify\_archive.py} (SHA-256 + 41,387-run zero-collision/zero-censoring + 146/4/14 Holm check) and \texttt{build\_all\_figures.py}.
+\end{itemize}
+
+\end{document}

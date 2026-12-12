@@ -1,0 +1,98 @@
+[
+ {
+  "method": "FlowGate-ResMP",
+  "model_seed": 731,
+  "parameters": 456071,
+  "planner": "PIBT"
+ },
+ {
+  "method": "FlowGate-ResMP",
+  "model_seed": 1731,
+  "parameters": 456071,
+  "planner": "PIBT"
+ },
+ {
+  "method": "FlowGate-ResMP",
+  "model_seed": 2731,
+  "parameters": 456071,
+  "planner": "PIBT"
+ },
+ {
+  "method": "FlowGate-ResMP",
+  "model_seed": 3731,
+  "parameters": 456071,
+  "planner": "PIBT"
+ },
+ {
+  "method": "FlowGate-ResMP",
+  "model_seed": 4731,
+  "parameters": 456071,
+  "planner": "PIBT"
+ },
+ {
+  "method": "FlowGate-v4",
+  "model_seed": 731,
+  "parameters": 438917,
+  "planner": "PIBT"
+ },
+ {
+  "method": "FlowGate-v4",
+  "model_seed": 1731,
+  "parameters": 438917,
+  "planner": "PIBT"
+ },
+ {
+  "method": "FlowGate-v4",
+  "model_seed": 2731,
+  "parameters": 438917,
+  "planner": "PIBT"
+ },
+ {
+  "method": "FlowGate-ResMP",
+  "model_seed": 731,
+  "parameters": 456071,
+  "planner": "TG-PIBT"
+ },
+ {
+  "method": "FlowGate-ResMP",
+  "model_seed": 1731,
+  "parameters": 456071,
+  "planner": "TG-PIBT"
+ },
+ {
+  "method": "FlowGate-ResMP",
+  "model_seed": 2731,
+  "parameters": 456071,
+  "planner": "TG-PIBT"
+ },
+ {
+  "method": "FlowGate-ResMP",
+  "model_seed": 3731,
+  "parameters": 456071,
+  "planner": "TG-PIBT"
+ },
+ {
+  "method": "FlowGate-ResMP",
+  "model_seed": 4731,
+  "parameters": 456071,
+  "planner": "TG-PIBT"
+ },
+ {
+  "method": "FlowGate-v4",
+  "model_seed": 731,
+  "parameters": 438917,
+  "planner": "TG-PIBT"
+ },
+ {
+  "method": "FlowGate-v4",
+  "model_seed": 1731,
+  "parameters": 438917,
+  "planner": "TG-PIBT"
+ },
+ {
+  "method": "FlowGate-v4",
+  "model_seed": 2731,
+  "parameters": 438917,
+  "planner": "TG-PIBT"
+ }
+]

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: "Two-Phase Order Release and Flexible Workstation Binding for Congestion Containment in Robotic Mobile Fulfillment Systems"
+message: "If you use this code, trained checkpoints, datasets, or proof-verification suite, please cite the accompanying manuscript."
+type: software
+authors:
+  - family-names: Wang
+    given-names: Zixi
+    orcid: "https://orcid.org/0009-0005-0050-1598"
+    affiliation: "Zhejiang University"
+  - family-names: Wu
+    given-names: Weimin
+    orcid: "https://orcid.org/0000-0002-1958-1920"
+    affiliation: "Zhejiang University"
+repository-code: "https://github.com/perceptie/two-phase-order-release-rmfs"
+license: MIT
+keywords:
+  - robotic mobile fulfillment systems
+  - order release control
+  - congestion containment
+  - workstation binding
+  - workload control
+  - graph reinforcement learning
