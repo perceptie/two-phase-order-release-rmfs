@@ -1,5 +1,5 @@
-// Modes 1..5 use identical contention ranking and FlowTA. Modes 6..8 retain
-// the Round 1 cross-zone queue order for literal one-factor comparisons.
+// Modes 1..5 share a ranking procedure with the traffic-aware dispatcher.
+// Modes 6..8 keep the cross-zone identifier order when a backlog remains.
 enum ResourceMode { ORIGINAL=1, PICK_ONLY, BANK_ONLY, RANK_PHASE, RANK_DWELL,
                     FIFO_DWELL, GEO_BANK, GEO_ARTERIAL, LEARNED, FIFO_PICK, FIFO_BANK };
 int elastic=0; // 1 raw loaded (ZoneCap), 2 same-side utilization, 3 all banks

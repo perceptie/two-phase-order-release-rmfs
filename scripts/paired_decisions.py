@@ -117,6 +117,13 @@ def price_examples(data,locked):
     assert z.shape==(15*20,3)
     costs=z.groupby(level=0).mean()
     costs['cost_at_100']=costs.mean_o2d+costs.rebind_pct
+    # Report sample compliance both across streams and separately in every stream.
+    bank=z.bank0_o2d.unstack()
+    assert bank.shape==(15,20) and bank.notna().all().all()
+    costs['streams_below_80']=bank.lt(80).sum(axis=1)
+    costs['max_bank0_mean']=bank.max(axis=1)
+    costs['mean_below_80']=costs.bank0_o2d.lt(80)
+    costs['all_below_80']=costs.max_bank0_mean.lt(80)
     return pd.DataFrame(rows),costs.sort_values('cost_at_100').reset_index()
 
 

@@ -217,7 +217,7 @@ def native_examples():
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--native", action="store_true", help="also check native v3 cap and dwell traces (requires NumPy and the built v3 library)")
+    parser.add_argument("--native", action="store_true", help="also check native cap and dwell traces (requires NumPy and the simulator library)")
     args = parser.parse_args()
     print("Python",platform.python_version(),"SymPy",sp.__version__,"Z3",z3.get_version_string())
     ns = exact_identities()
@@ -226,4 +226,3 @@ if __name__ == "__main__":
     if args.native:
         native_examples()
     print(f"TOTAL SymPy {ns}/{ns}, Z3 {nz}/{nz}, binary32 {nf+nc}/{nf+nc} ({nf} guard + {nc} dwell)")
-

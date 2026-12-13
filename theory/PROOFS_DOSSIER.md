@@ -1,10 +1,20 @@
-# Order release, workstation binding and switching cost in RMFS two-phase control
+# Proofs and implementation checks for two-phase order release
 
-The first three theorems concern order counts, robot time and observed service in the discrete simulator. The fourth gives the learned controller's projection envelope, a flow-conservation bound, and a separate ideal-fluid comparison. Proposition 5 prices fixed operating policies using common orders and service-level agreements (SLAs). Its thresholds require measured or specified delay, tardiness and reassignment rates.
+This file links the manuscript results to the counting arguments, additional transfer results and executable checks. The proof sections use names so that each claim can be read separately.
+
+| Manuscript result | Where to check it here | Data or executable evidence |
+|---|---|---|
+| Proposition 1, residual fleet and waiting | Fleet capacity and backlog | [Symbolic and native checks](verify_proofs.py) |
+| Theorem 2, reopening and inherited releases | Service observations and commitment bounds | [First possible admission](../scripts/queue_floor.py) |
+| Theorem 3, conditional minimum | Aggregate queue at fixed service history | [Event records](../data/events) and [local obligations](verify_extensions.py) |
+| Proposition 4, four destination rules | Fees, alternative rules and tardiness | [Penalty intervals](../scripts/penalty_regions.py) |
+| Appendices A–C | Concentration, mean work, finite demand, fluid comparison and priorities | [Check inventory](#verification-record) |
+
+A simulation tick is the unit of time. The study measures a retrieval through unloading. The analytical service history for the queue result retains the original counts of pickups and deliveries, including the events at the current review. The comparison between operating policies allows those counts to change.
 
 ## State, event clock and implementation
 
-Let $\mathcal Z$ be the pickup zones, $\mathcal W$ the nonempty workstation banks, $N$ the fleet, and $S_w$ the number of station cells at bank $w$. Use $[x]_+=\max(x,0)$. An arrival belongs permanently to its **primary** bank for customer-cohort reporting. At release a policy may select a different **committed** bank. The committed station is then fixed through delivery. For a given origin and destination, partition undelivered orders into pending $Q$, released and unassigned $U$, assigned and unpicked $I$, and loaded $L$. For pending orders the destination index is the primary bank. For released orders it is the committed bank. The two labels coincide throughout Theorem 1.
+Let $\mathcal Z$ be the pickup zones, $\mathcal W$ the nonempty workstation banks, $N$ the fleet, and $S_w$ the number of station cells at bank $w$. Use $[x]_+=\max(x,0)$. An arrival belongs permanently to its **primary** bank for customer-cohort reporting. At release a policy may select a different **committed** bank. The committed station is then fixed through delivery. For a given origin and destination, partition undelivered orders into pending $Q$, released and unassigned $U$, assigned and unpicked $I$, and loaded $L$. For pending orders the destination index is the primary bank. For released orders it is the committed bank. The two labels coincide in the fleet capacity calculation.
 
 Write $P=U+I$, $R=P+L$, $F=I+L$ and $B=Q+R$. Subscripts indicate summation over omitted indices, $X_z=\sum_wP_{zw}$ is an origin's pickup reservation and $H_w=L_w+\alpha P_w$ is a station bank's weighted reservation. A released but unassigned order counts once in $R$ and uses no robot. An assigned order uses one distinct robot until delivery. Counts and caps are integers, except the weighted count $H_w$. The analytical weight throughout is **$0<\alpha\le1$**. Implemented phase-control weights are $1$ and binary32 $0.35$ for PIBT and TG-PIBT respectively.
 
@@ -15,9 +25,9 @@ A boundary at $t$ follows ingestion for $t$ and precedes its release scan. A rel
 | `src/rmfs_release/simulation.hpp` | `admit`, `release`, `assign`, `move`, `forecast_dwell` and `step` implement the event clock, per-origin WIP and global FIFO, entry-sampled service, and review clock. |
 | `src/rmfs_release/phase.inc`, `resources.inc`, `interface.inc` | `alternative`, `admit_phase`, `observe_anchors`, `observe_drop`, `service`, `mp_config` and `tre_config` determine eligible committed choices, caps, station observations and disruption timing. |
 | `src/rmfs_release/policy.py` and `release.py` | `MultiEpisode.features/controls` project normalized actions. `configure_release` passes the CONWIP limit as cap/fleet, sets review periods, and selects the fixed or flexible baseline. |
-| `src/rmfs_release/eval/evaluate.py` | `measures` groups by original destination, compares initial and committed destinations, and computes elapsed order-to-delivery times. |
+| `src/rmfs_release/metrics.py` | `measures` groups by original destination, compares initial and committed destinations, and computes elapsed order-to-delivery times. |
 
-## Theorem 1. Backlog conservation, fleet capacity loss and healthy waiting
+## Fleet capacity and backlog
 
 Fix primary bank $f$ under **fixed binding**. Both global CONWIP and origin-only ZoneCap impose a release limit independently of the intended workstation. Suppose caps are fixed, the initial state respects them, and $M_f(h)$ bounds the number of fault-bank deliveries in the window. Then
 
@@ -49,7 +59,7 @@ $$
 
 At most $N-f(s)$ robot-steps at $s$ can serve healthy jobs. Every healthy job completed without carry-in charges $\ell$ or more distinct robot-steps to this window. Thus $D_{\mathrm H}(h)\le u(h)$. At time $s$, healthy backlog is $B_{\mathrm H}(0)+A_{\mathrm H}(s)-D_{\mathrm H}(s)$, of which at most $N-f(s)$ jobs have a robot. Hence healthy unassigned waiting occupies at least $\sum_{s<h}v(s)$ order-ticks. Relative to a specified healthy counterfactual with $D_{\mathrm H}^{0}$ deliveries and $V^0$ unassigned waiting, the positive delivery shortfall and positive waiting increment are bounded below by $[D_{\mathrm H}^{0}(h)-u(h)]_+$ and $[\sum_{s<h}v(s)-V^0]_+$ respectively. These are finite-window inequalities. Eventual mean delay requires a specified cohort and complete follow-up. ∎
 
-## Theorem 2. Release complementarity and capacity-sizing references
+## Concentration and mean work
 
 **Two-phase guard.** In the two-phase modes, a candidate that reaches its guard at a review tick and selects bank $w$ is eligible precisely when
 $$
@@ -69,7 +79,7 @@ $$
  C_w\ge\bar H_w=\frac{\eta N}{|\mathcal W|}
  \frac{\alpha\tau_{\mathrm p}+\tau_{\mathrm l}}{\tau_{\mathrm p}+\tau_{\mathrm l}}.
 $$
-For an assigned-fleet target, released WIP also includes unassigned work. Equality at the same target requires zero mean released-unassigned occupation. For a constant integer **admission threshold** $K$ from empty, the distinct necessary condition for mean commitment $r=\eta N/|\mathcal W|$ is $\lceil K/\alpha\rceil\ge\lceil r\rceil$, equivalently $K>\alpha(\lceil r\rceil-1)$. The release barrier is proved in Theorem 3.
+For an assigned-fleet target, released WIP also includes unassigned work. Equality at the same target requires zero mean released-unassigned occupation. For a constant integer **admission threshold** $K$ from empty, the distinct necessary condition for mean commitment $r=\eta N/|\mathcal W|$ is $\lceil K/\alpha\rceil\ge\lceil r\rceil$, equivalently $K>\alpha(\lceil r\rceil-1)$. The next section proves the release bound.
 
 **Saturated apron.** If $S_w$ identical work-conserving cells achieve $x_w=S_w/d_w$, the baseline has loaded travel mean $\tau_{\rm travel}$ and no apron waiting, and $\Delta_{\rm buf}\ge0$ is a chosen allowance in weighted orders, the mean-occupation design reference is
 $$
@@ -78,7 +88,7 @@ $$
 $$
 Substitute the baseline residence times in the occupation identity. At fixed throughput and nonqueue times, an additional mean apron delay $a$ increases mean occupation by $aS_w/d_w$. An enforced mean budget at this reference allows $a\le\Delta_{\rm buf}d_w/S_w$. A burst of $S_w+1$ simultaneous loaded arrivals can still form a queue even with arbitrarily small long-run mean occupancy. Hence this is a sizing reference under the stated operating assumptions. ∎
 
-## Theorem 3. Causal dwell response, commitment containment and conditional drainage
+## Service observations and commitment bounds
 
 **Observable service history.** Initialize $e_w=4$. A completed unload with realized duration $d$ sets $e_w\gets0.75e_w+0.25d$, in robot iteration order for simultaneous completions. At boundary $t$ let $s_i,r_i(t)$ be the entry stamp and remaining dwell of robot $i$ during an unload. In the dwell-adaptive gate
 $$
@@ -89,9 +99,9 @@ $$
 $$
 In code, dwell, the division and the product use binary32, and `lround` rounds a positive half tie upward. An in-progress unload exposes its sampled duration through elapsed plus remaining. After recovery the EWMA may still exceed the current entry duration.
 
-**(a) Causal coupling.** Couple two learned-mode executions on identical initial observable state, external orders, weights, policy noise, inference and planner tie-breaking. Change only the scheduled station service duration. Let $t_*$ be the first boundary with an entry that sampled different durations, taking $+\infty$ if no such entry occurs. All observable states at $t<t_*$ and all decisions from an equal prefix prior to the first unequal entry coincide.
+**(a) Causal coupling.** Couple two executions of the same ResMP or ResMP2 controller on identical initial observable state, external orders, weights, policy noise, deterministic numerical inference and planner tie-breaking. This premise is substantive. It need not hold for independently executed GPU runs. FlowGate-v4 and some heuristic forecasts can access the current service setting directly. Change only the scheduled station service duration. Let $t_*$ be the first boundary with an entry that sampled different durations, taking $+\infty$ if no such entry occurs. All observable states at $t<t_*$ and all decisions from an equal prefix prior to the first unequal entry coincide.
 
-*Proof.* At an equal boundary `MultiEpisode.features` and `controls` receive identical inputs. A common action gives identical eligibility, scores, assignments and motion until the next service entry. `step` can change a hidden station override before release. In learned mode `forecast_dwell` in projection and shortage reads the observation, and `admit_phase` takes precedence over the legacy look-ahead branch of `admit_targets`. Jobs already dwelling use their saved counters. A physical unload entry samples `service(o.drop)` and stores the result. Therefore ingestion, remaining counts, EWMA and observation agree until the stated boundary. Induction proves the coupling. A deterministic remaining-service counter is an observation at entry. A physical installation lacking this counter would require a different observation model. ∎
+*Proof.* At an equal boundary `MultiEpisode.features` and `controls` receive identical inputs. A common action gives identical eligibility, scores, assignments and motion until the next service entry. `step` can change a hidden station override before release. For these two controllers `forecast_dwell` in projection and shortage reads the observation, and `admit_phase` takes precedence over the legacy look-ahead branch of `admit_targets`. Jobs already dwelling use their saved counters. A physical unload entry samples `service(o.drop)` and stores the result. Therefore ingestion, remaining counts, EWMA and observation agree until the stated boundary. Induction proves the coupling. A deterministic remaining-service counter is an observation at entry. A physical installation lacking this counter would require a different observation model. ∎
 
 **(b) Exact count barrier.** Let $K_w(t)\le k$ on every release test of bank $w$ in an interval, with positive integer $k$. Starting with $R_w(u)$ existing commitments, the uniform real-arithmetic bound at subsequent boundaries, including the boundary after the final test, is
 $$
@@ -106,7 +116,64 @@ For a general machine weight, the guard-specific integer barrier is one plus the
 *Proof.* Start immediately at the boundary $T=T_{\rm arr}$, after ingestion of the last arrivals. Let $n$ be the total undelivered population and $p$ the pending population. Both are nonnegative integers and $p\le n$. With no further arrivals, release decreases $p$ at fixed $n$ and delivery decreases $n$. Other transitions preserve $(n,p)$. Whenever $n>p$, the delivery-progress hypothesis yields a decrease of $n$ within $B_d$. Whenever $n=p>0$, all reservations are empty. At the next scan the initially eligible set contains a candidate, and the first such candidate is admitted even if its age is below 260. This decreases $p$ or is followed immediately by delivery. Thus $(n,p)$ strictly decreases lexicographically at progress events. At ordinary motion ticks it may stay constant. With $m=n(T)$, the natural-number rank $(m+1)n+p$ proves termination. Moreover each nonempty state supplies a delivery within $P_{\rm rev}+B_d$, so $T+m(P_{\rm rev}+B_d)$ is a conservative completion bound. No age grace period is required. Collision freedom alone supplies no uniform delivery time $B_d$. ∎
 
 
-## Theorem 4. Residual envelope, necessary transfer and ideal-fluid stability
+### Reopening and the decay of inherited work
+
+Take the boundary $u^-$ after completions and new arrivals, before the scan. Write $J(u,t]$ for pickup completions at orders bound for this bank, $D(u,t]$ for deliveries and $E[u,t]$ for releases through scan $t$. For any positive weight $\alpha\le1$,
+
+$$
+ R(t^+)=R(u^-)+E[u,t]-D(u,t],\qquad
+ H(t^+)=H(u^-)+\alpha E[u,t]+(1-\alpha)J(u,t]-D(u,t].
+$$
+
+If the first admission occurs at $\tau\in[u,t]$, then the release term is zero immediately before that admission. The strict test requires
+
+$$
+ D(u,\tau]>H(u^-)-K(\tau)+(1-\alpha)J(u,\tau].
+$$
+
+The threshold can change before reopening. A single value $K^+$ is valid in the weaker inequality only if it bounds the thresholds over the stated window. If no order enters, the inherited count decreases exactly by the deliveries. Otherwise, at the last admission at $s\in[u,t]$, the gate tests $\alpha(R(s^+)-1)+(1-\alpha)L(s^+)<K(s)$. Subsequent deliveries only reduce the resulting stock. Thus
+
+$$
+ R(t^+)\le\max\{R(u^-)-D(u,t],\lceil K^+/\alpha\rceil\}.
+$$
+
+### Aggregate queue at fixed service history
+
+Assume an initially empty bank with a fixed destination for every order. Fix arrivals, pickups, deliveries and limits on a feasible path. Let $\mathcal A_t,\mathcal D_t,\mathcal E_t$ be cumulative arrivals, deliveries and releases through scan $t$. Let $a(t)$ be new arrivals, $B(t)=\mathcal A_t-\mathcal D_t$ and $L(t)$ be loaded orders. At every review the aggregate model can release pending work, ignoring identity, pickup-zone constraints, matching, motion and endogenous changes in service.
+
+The $j$th pre-pickup commitment at a fixed loaded count can enter just when $L(t)+\alpha(j-1)<K(t)$. The last total count that can result from an admission is bounded by
+
+$$
+ C_t^L=L(t)+\left\lceil [K(t)-L(t)]_+/\alpha\right\rceil .
+$$
+
+For $L(t)\ge K(t)$ no order can enter. Earlier commitments are retained even if they exceed this expression. A scan with no release preserves the cumulative count. Otherwise the final cumulative count is at most $\mathcal D_t+C_t^L$. Hence the monotone recursion
+
+$$
+ \mathcal E^*_{-1}=0,\qquad
+ \mathcal E^*_t=\min\{\mathcal A_t,\max\{\mathcal E^*_{t-1},\mathcal D_t+C_t^L\}\}
+$$
+
+dominates every feasible cumulative release sequence by induction. It is nondecreasing. In particular, the feasible history used for comparison has already supplied all pickups stamped $t$ **before** the current release scan. Therefore $\mathcal E^*_{t-1}\ge\mathcal D_t+L(t)$ also holds. Positive increments have enough arrivals and finish within the release ceiling. Every preceding admission in the same scan passes the strict test. This sequence is feasible in the aggregate model. Subtracting it from cumulative arrivals gives
+
+$$
+ q_{-1}=0,\qquad q_t=\min\{q_{t-1}+a(t),[B(t)-C_t^L]_+\}.
+$$
+
+This sequence attains the pointwise minimum and therefore minimizes the sum of waiting counts on every prefix. Over a complete history, $\sum_t Q(t^+)=\sum_i(e_i-a_i)$. Replaying the observed paths in [queue_floor.py](../scripts/queue_floor.py) compares those totals and verifies the feasible constructed releases. A different policy could change the service path itself. The difference from the conditional minimum only measures slack given the path.
+
+### Comparing two release histories
+
+Let $M(X,K)$ be the sum of the conditional minima over one path of aggregate arrivals, pickups and deliveries $X$ under threshold sequence $K$. At every scan a larger threshold weakly increases the ceiling and, by induction, weakly decreases the pending minimum. In particular, if the adaptive thresholds satisfy $K_A\le b$ at all reviews, the observed Adaptive history remains feasible in the aggregate calculation at constant nominal threshold $b$. For the Static path $X_S$ and Adaptive path $X_A$, write $e_j=\sum_t Q_j(t^+)-M(X_j,K_j)$ with $K_S=b$. Then
+
+$$
+ \sum_t(Q_A-Q_S) =
+ [M(X_A,K_A)-M(X_A,b)]+[M(X_A,b)-M(X_S,b)]+e_A-e_S.
+$$
+
+The first difference is nonnegative. The second compares two recorded paths under a common nominal threshold. It may have either sign. The last term measures changes in slack. Each term is calculated per paired stream and divided by the original number of bank 0 orders before averaging. This ordered decomposition concerns the pending stock only. The mixed term $M(X_A,b)$ is a relaxed count calculation, with no rerouting or new service simulation.
+
+## Projection, transfer and fluid comparison
 
 **(a) Residual projection.** On a finite supported layout with $|\mathcal W|>0$, the bank anchor is $a_w=C_{\rm base}|\mathcal Z|/|\mathcal W|$. Let $g$ be the observed price gate and $u_w\in[0,1]$ the normalized bank head. For finite valid actions and representable caps, the nominal bank cap equals
 
@@ -117,7 +184,7 @@ $$
  \end{cases}
 $$
 
-Here `rint` has the implementation's ties-to-even convention. The upper bound is attained by evaluating the live branch at $u_w=1$, or by the neutral branch when $g=0$. For both branches together take the larger of these two projected integer bounds, evaluating the products at the implementation precision. By monotonicity, any trained weights producing a valid normalized output satisfy it. Applying the dwell map and Theorem 3(b) yields an order-count envelope. The live multiplier lies in $[0.55,1.25]$ in real arithmetic, with represented endpoints in machine arithmetic. The pickup multiplier is $0.4+1.6u_z$ when live and `upper` applies when neutral. The gate's pressure feature uses pending demand and the unrounded dwell-adjusted anchor. The eventual admission check uses $H_w$ and the rounded cap. The factor 1.25 therefore describes the continuous live bank multiplier only. ∎
+Here `rint` has the implementation's ties-to-even convention. The upper bound is attained by evaluating the live branch at $u_w=1$, or by the neutral branch when $g=0$. For both branches together take the larger of these two projected integer bounds, evaluating the products at the implementation precision. By monotonicity, any trained weights producing a valid normalized output satisfy it. Applying the dwell map and the count bound above yields an order-count envelope. The live multiplier lies in $[0.55,1.25]$ in real arithmetic, with represented endpoints in machine arithmetic. The pickup multiplier is $0.4+1.6u_z$ when live and `upper` applies when neutral. The gate's pressure feature uses pending demand and the unrounded dwell-adjusted anchor. The eventual admission check uses $H_w$ and the rounded cap. The factor 1.25 therefore describes the continuous live bank multiplier only. ∎
 
 **(b) Necessary two-choice transfer.** Consider a closed pair of stations with fixed primary inflows $\lambda_0,\lambda_1$, service ceilings $\mu_0,\mu_1>0$, no losses or third-bank transfers, and well-defined long-run rates. Pending and committed counts by primary and final station are $o(t)$. Write $y$ for the net rate primary $0$ to station $1$ minus the reverse rate. The delivered rates satisfy
 $$
@@ -138,9 +205,9 @@ $$
 
 The second inequality follows by taking the one-norm of $(q_i/\sqrt{c_i})_i$, which dominates its Euclidean norm. Integrating on intervals with $V>0$ gives hitting time at most $\sqrt{2V(0)}/(\epsilon m_\mu)$. Absolute continuity and nonincrease imply invariance from zero. In the simulator `alternative` compares committed pipeline load under changing positive caps, enforces headroom and uses a $10^{-6}$ tolerance. Travel, review, binding and discrete blocking all remain in effect. The fluid conditions specify the scope of the stability conclusion. ∎
 
-## Proposition 5. Switching-cost threshold for workstation binding
+## Fees, alternative rules and tardiness
 
-For $j\in\{1,2,A\}$ let the alternatives be fixed-destination Tier 1, two-choice Tier 2, and all-bank flexibility. Fix the policies, external order population, original cohort labels, deadline convention and exogenous conditions while varying the price of a switch. All required expectations are finite. Let $\theta_0\in(0,1)$ be the disrupted primary-bank share, $\bar W_{0j},\bar W_{\mathrm H j}$ the respective mean order-to-delivery delays (ticks), $T_j=E[(W_j-S)_+]$ mean order-level tardiness at SLA $S$, and $r_j$ the fraction of all orders reassigned from their primary workstation. Thus $r_1=0$ and $0\le r_j\le1$. A net transfer from Theorem 4(b), a percentage, and a reassignment fraction have different denominators or meanings. Use `rebounds/orders` or `rebind_pct/100` for $r_j$. In these policies a change of station at release is a change of bank. Group by primary destination even after reassignment. A cutoff that censors undelivered orders requires an explicit censoring estimand before estimating means. Completed-only cohorts can otherwise vary by policy.
+For $j\in\{1,2,A\}$ let the alternatives be fixed-destination Tier 1, two-choice Tier 2, and all-bank flexibility. Fix the policies, external order population, original cohort labels, deadline convention and exogenous conditions while varying the price of a switch. All required expectations are finite. Let $\theta_0\in(0,1)$ be the disrupted primary-bank share, $\bar W_{0j},\bar W_{\mathrm H j}$ the respective mean order-to-delivery delays (ticks), $T_j=E[(W_j-S)_+]$ mean order-level tardiness at SLA $S$, and $r_j$ the fraction of all orders reassigned from their primary workstation. Thus $r_1=0$ and $0\le r_j\le1$. A net transfer from the flow balance above, a percentage, and a reassignment fraction have different denominators or meanings. Use `rebounds/orders` or `rebind_pct/100` for $r_j$. In these policies a change of station at release is a change of bank. Group by primary destination even after reassignment. A cutoff that censors undelivered orders requires an explicit censoring estimand before estimating means. Completed-only cohorts can otherwise vary by policy.
 
 Let $c_{\rm d}>0$ be cost per delay tick, $c_{\rm sla}\ge0$ additional cost per late tick and $c_{\rm sw}\ge0$ consolidation or routing cost per reassigned order. Set $\gamma=c_{\rm sla}/c_{\rm d}$ and $\rho=c_{\rm sw}/c_{\rm d}$. In tick-equivalent units,
 $$
@@ -199,9 +266,33 @@ $$
 
 There is no monotonicity guarantee for the realized fraction when choices expand. In full generality require $A_1-A_2>\rho r_2$ and $\rho(r_A-r_2)>A_2-A_A$. At equal flexible reassignment rates the latter reduces to $A_2<A_A$. If $r_A<r_2$, the all-versus-two inequality gives an upper bound $\rho<(A_2-A_A)/(r_A-r_2)$. These tests also cover $r_2=0$ without division. No ordering of simulated policies or numerical threshold for the warehouse follows until their paired outcomes are known. ∎
 
+### Four competing rules and a fee fixed in advance
+
+Include rule 3 with two nearest alternatives, keeping all four decision procedures fixed. Full access is evaluated with a specified selection rule. The full-access menu alone could reproduce the smaller menu's decisions under a different code path. Apply group shares, service losses and transfer rates **within stream** before averaging streams. Computing a separate fee per stream and then averaging the fees generally changes the answer.
+
+For $0=r_1<r_2<\min(r_3,r_A)$ set
+
+$$
+ U_\rho=(A_1-A_2)/r_2,\qquad L_k=(A_2-A_k)/(r_k-r_2)\quad(k=3,A).
+$$
+
+Rule 2 is strictly cheapest at a nonnegative fee exactly when $\max(L_3,L_A)<\rho<U_\rho$. For a rival with an equal reassignment rate require $A_2<A_k$. Other rate orderings follow directly from $(r_k-r_2)\rho>A_2-A_k$.
+
+A feasible fee exists for a given penalty if the three quantities $U_\rho$, $U_\rho-L_3$ and $U_\rho-L_A$ are positive. Each is affine in $\gamma$ and can be written $d_i+b_i\gamma$. A zero slope with nonpositive intercept rules out strict preference. Otherwise intersect
+
+$$
+ [0,\infty)\cap\left(\max_{b_i>0}(-d_i/b_i),\ \min_{b_i<0}(-d_i/b_i)\right)
+$$
+
+with the empty maximum and minimum set to $-\infty$ and $+\infty$. The left endpoint is an infimum. If all intercepts are positive then zero itself qualifies. An equal lower and upper endpoint gives no strict interval. An empty set receives an infinite entry penalty in the empirical distribution. For a fixed quoted fee use $d_k=\bar W_k-\bar W_2+\rho(r_k-r_2)$ and $b_k=T_k-T_2$ for $k\in\{1,3,A\}$. Even if sufficiently large penalties guarantee some supporting fee, a single quoted fee can fall outside the interval again.
+
+[penalty_regions.py](../scripts/penalty_regions.py) checks all margins and an interior fee for every nonempty resample. The width in [paired_decisions.py](../scripts/paired_decisions.py) is restricted to fees in $[0,400]$ at zero penalty. The separate entry exercise allows all nonnegative fees. Both resample demand streams, keeping the four policies together.
+
 ## Verification record
 
-Verified locally on 12 December 2026. The numbered obligations correspond to the included checker. SymPy reduces exact-rational symbolic differences to zero on the stated domains. Each Z3 test first establishes satisfiability of its assumptions and then requires the assumptions plus the negated claim to be unsatisfiable. The finite checks enumerate the implemented guard boundaries. The induction, occupation limit and differential inequality arguments are given above.
+The [extended checker](verify_extensions.py) adds 11 local Z3 obligations and 525,288 fixed-load guard evaluations at 262,644 triples of weight, threshold and loaded count. From the repository root use `python -B theory/verify_extensions.py`. Each split and fused result is checked against an integer comparison. Induction, model assumptions and the ideal fluid limit require the mathematical arguments above.
+
+The numbered obligations correspond to the included checker. SymPy reduces exact-rational symbolic differences to zero on the stated domains. Each Z3 test first establishes satisfiability of its assumptions and then requires the assumptions plus the negated claim to be unsatisfiable. The finite checks enumerate the implemented guard boundaries. The induction, occupation limit and differential inequality arguments are given above.
 
 From the proof directory, run the following command in an environment with SymPy, z3-solver and NumPy and a locally built simulator. Omitting `--native` runs the symbolic, SMT and binary32 checks without the simulator.
 

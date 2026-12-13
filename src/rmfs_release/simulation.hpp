@@ -2,6 +2,9 @@
 #include "assignment.hpp"
 #include <chrono>
 #include <ctime>
+#ifdef RMFS_REPLAY_SHUFFLE
+#include "replay_shuffle.hpp"
+#endif
 
 namespace wh {
 constexpr int LEGACY_NF = 21, NF = 23, EF = 4;
@@ -53,7 +56,11 @@ struct Sim {
         require(planner >= 0 && planner <= 2, "unknown planner");
         auto homes = m.parking;
         std::mt19937 rng(seed);
+#ifdef RMFS_REPLAY_SHUFFLE
+        evaluation_shuffle(homes, rng);
+#else
         std::shuffle(homes.begin(), homes.end(), rng);
+#endif
         if (n > int(homes.size()) && layout == 5 && n <= 240) {
             // Preserve all nominal homes. Only overflow robots use the inner apron.
             vector<int> overflow;
@@ -64,7 +71,11 @@ struct Sim {
                     std::find(m.stations.begin(), m.stations.end(), c)==m.stations.end())
                     overflow.push_back(c);
             }
+#ifdef RMFS_REPLAY_SHUFFLE
+            evaluation_shuffle(overflow, rng);
+#else
             std::shuffle(overflow.begin(), overflow.end(), rng);
+#endif
             homes.insert(homes.end(), overflow.begin(), overflow.end());
         }
         require(n <= int(homes.size()), "fleet exceeds staging capacity");

@@ -1,82 +1,116 @@
-# Who waits when a workstation slows down? Order release and reassignment in robotic mobile fulfillment systems
+# Two-phase order release and reassignment under workstation slowdowns in robotic mobile fulfillment systems
 
 [Zixi Wang](https://orcid.org/0009-0005-0050-1598) and [Weimin Wu](https://orcid.org/0000-0002-1958-1920) · Zhejiang University
 
-[Online supplement](supplementary/Online_Supplement.pdf) · [Figures](figures/pdf) · [Proofs](theory/PROOFS_DOSSIER.md) · [Run data](data) · [Code](src/rmfs_release) · [Citation](CITATION.cff)
+[Online supplement](supplementary/Online_Supplement.pdf) · [Figures and sources](figures/STYLE_GUIDE.md) · [Proofs](theory/PROOFS_DOSSIER.md) · [Order records](data/events) · [Experimental design](data/calibration/PROTOCOL.md) · [Code](src/rmfs_release) · [Citation](CITATION.cff)
 
-A robot waiting at a slow workstation cannot serve a customer at another station. The simulation keeps the external arrival time and original destination of every order, even when the controller sends its pod elsewhere. A storage reservation ends at pickup. The workstation reservation lasts until unloading finishes.
+A robot waiting to unload at one workstation is unavailable for pickups elsewhere. Each release in the simulated warehouse reserves a pickup slot until collection and a destination slot until unloading ends. A second decision determines whether the pod can go to another bank of workstations. The scripts group orders by their original destination and track where unloading actually occurs.
 
-## Three comparisons to reproduce
+## Where to start
 
-| Question | Result in the six-zone simulation | Follow the evidence |
+| Question | Evidence from the six-zone simulation | Files |
 |---|---|---|
-| Who gains from tightening the workstation limit during a slowdown? | With TG-PIBT, AdaptiveDwell saves only 0.35 ticks per order relative to PhaseCap. The original customers of the slow bank wait longer on each of the 20 streams. | [Original groups](figures/pdf/fig04.pdf) and [cohort calculations](scripts/paired_decisions.py) |
-| Does a backup protect both groups from the disruption? | Both groups finish faster with a backup in each of the 20 standard fault replays under both planners. With TG-PIBT at a higher hotspot probability of 0.65 the corresponding count is nine of ten. For the other banks under TG-PIBT, the saving is larger in normal service. Their extra delay due to the fault increases by 10.80 ticks. | [Paired replays](data/locked/per_run.csv.gz) and [one incident](figures/pdf/fig01.pdf) |
-| When does one backup cost least? | For PIBT with hotspot probability 0.40, a charge of 180 ticks per reassignment favors fixed destinations in normal service and two choices during the fault. At 0.85 the fault case switches directly from all banks to fixed at 369.18. These comparisons use fixed routing rules with zero tardiness penalty. | [Policy prices](figures/pdf/fig07.pdf) and [sensitivity data](data/sensitivity/per_run.csv.gz) |
+| When can admissions resume? | In a PIBT run, a bank inherits 40 commitments when its limit falls to 12. It takes 29 deliveries for the next release. The conditional minimum for waiting is attained at every review on 39 of 40 Adaptive slowdown paths. | [Reopening](figures/pdf/fig04.pdf) · [Queue calculation](scripts/queue_floor.py) |
+| Where does waiting move? | Under PIBT, adjusting the limit saves 38.1 ticks of robot time per order originally due at the slow bank. The same orders take 19.3 ticks longer from arrival to unloading completion. Under TG-PIBT, the warehouse saves 0.35 ticks per arrival while that group loses time on all 20 streams. | [Order phases](figures/pdf/fig06.pdf) · [Group contributions](figures/pdf/fig07.pdf) |
+| What changes with one backup? | Both group means improve on every standard slowdown stream for both priority planners. Among orders originally due elsewhere, 32.18% under PIBT and 40.09% under TG-PIBT still finish later. | [Matched orders](scripts/order_phases.py) · [Normal and disrupted replays](scripts/paired_decisions.py) |
+| When is that rule least expensive? | Among four Adaptive rules under PIBT at hotspot probability 0.65, the rule with one backup has no interval of strict preference at zero tardiness premium. At a fee of 400 ticks per switch it wins only for premiums between about 1.432 and 3.154 per tick beyond 600. | [Fee comparisons](figures/pdf/fig08.pdf) · [Price regions](figures/pdf/fig09.pdf) · [Calculation](scripts/penalty_regions.py) |
 
-Times include the wait for release, travel and unloading. A customer order is one pod delivery. The model does not include multi-pod consolidation or the return of a rack. The study uses simulation and reports no field trial.
+The experiment holds external arrivals fixed within a comparison. One order represents one pod retrieval through unloading. Delivery time includes waiting before release and all time after arrivals stop. Separate pod return trips, multi-pod consolidation and inventory depletion are outside the model. All reported observations come from simulation.
 
-## Check the archive
+## Verify the distribution
 
-Run from the repository root. Use Python with assertions enabled. These commands need only the standard library.
+Run from the repository root with Python assertions enabled. The following commands use only the standard library.
 
 ```sh
 python3 -B scripts/verify_archive.py
 python3 -B -m unittest discover -s tests -v
+python3 -B scripts/summarize_training.py models/flowgate_resmp \
+  --episodes data/diagnostics/training_episodes.csv.gz \
+  --check data/diagnostics/training_by_regime.csv
 ```
 
-The verifier checks the files listed in [SHA256SUMS](SHA256SUMS), delivery and native assertion fields in each run, total robot-ticks, the [registered run identities](data/calibration/PROTOCOL.md), the reported Holm classifications and 200 paired event hashes in the steady six-zone test. It does not replay individual robot movements. The separate trajectory audit covers 667,982,040 of 14,602,060,360 evaluation robot-ticks.
+The [archive check](scripts/verify_archive.py) verifies [checksums](SHA256SUMS), run identities, completion and native assertion fields, robot-tick totals, paired test classifications, 200 light-load event matches, the order subset and the separate CPU measurements against the run ledger. Native assertions cover 14,602,060,360 robot-ticks. The separate trace audit covers 667,982,040. The [design record](data/calibration/PROTOCOL.md) explains the prespecified families and the limits of the registration evidence.
 
-## Recompute the results
+## Recompute estimates without simulation
 
-For the numerical replay, use Python 3.12 with the versions below. Run the commands in a fresh environment. Other SciPy versions can handle ties differently.
+Use Python 3.12. The version of SciPy matters for ties in signed-rank tests. Numerical outputs are written under `outputs/`. Run this sequence from a fresh checkout.
 
 ```sh
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install numpy==1.26.4 pandas==2.2.3 scipy==1.15.3
 python -B scripts/recompute_inference.py
-python -B scripts/paired_decisions.py
+python -B scripts/audit_prefix.py
+python -B scripts/early_events.py
+python -B scripts/reproduce_decisions.py
 python -B scripts/paper_tables.py
 ```
 
-* [Locked comparisons](data/locked/stats_tables.csv) use 24,767 distinct runs, averaging checkpoints within a demand seed. The replay checks 3,120 differences and 164 contrasts, including bootstrap bounds, sign-flip and Wilcoxon probabilities, and Holm adjustment within the [six families](data/calibration/statistical_families.json). Both adjusted tests must agree. There are 146 favorable comparisons, four reversals and 14 inconclusive results.
-* The 16,620 sensitivity runs vary fleet size, service interruptions, demand concentration and release parameters. The cohort decomposition, matched replays, two-scenario cost example, penalty example and price-interval resampling are additional descriptive analyses. The latter resamples ten matched streams 10,000 times within each setting. Results go to `outputs/decisions/`.
-* Table bodies go to `outputs/tables/`. The script checks the 360 balanced calibration runs against [calibration.json](data/calibration/calibration.json). It generates Tables 2 and 4 and Tables S1, S2, S4 and S5. Table S3 summarizes the locked inference. The supplement reports rounded numbers. Calculations use unrounded values.
-* [Diagnostics](data/diagnostics) include arrival bins and a tick history for seed 80000. These traces illustrate timing. The estimates across streams come from run records.
+* [Benchmark comparisons](data/locked/stats_tables.csv) use 24,767 distinct runs and one difference per paired demand seed. The inference replay checks all 3,120 paired differences and 164 prespecified contrasts, including pointwise BCa intervals and Holm adjustments by family for both the exact sign-flip and signed-rank tests. Both adjusted tests favor the candidate in 146 cases and the comparator in four. Fourteen are inconclusive.
+* [Sensitivity runs](data/sensitivity/per_run.csv.gz) add 16,620 trajectories covering fleet size, disruption severity, concentration and operating settings. The paired order calculations, waiting diagnostics, clearance decomposition, expected-cost example and price resampling are post hoc analyses. No additional test enters the prespecified families.
+* [Table generation](scripts/paper_tables.py) verifies all 360 balanced calibration runs and writes 11 LaTeX table bodies for Tables 2–5, S1 and S3–S8. Tables 1 and S2 describe the design and training settings. All monetary comparisons use unrounded quantities.
 
-## Inspect the models and proofs
+| Files under `outputs/decisions/` | Interpretation |
+|---|---|
+| `reopening.csv`, `queue_floor.csv`, `waiting_components.csv` | Opening trace, conditional minimum and its decomposition, including the feasibility check when thresholds from another policy are imposed |
+| `drain.csv`, `phase_means.csv`, `commitments.csv` | Time after the cutoff per arrival, time in each phase and robots committed to bank 0 |
+| `matched_orders.csv`, `cohort_savings.csv`, `normal_vs_fault.csv` | Individual gains and losses, weighted group effects and normal-service offset |
+| `arrival_window.csv`, `scan_order.csv` | Orders arriving in the slowdown window and the comparison between the usual and ranked scans on common streams |
+| `menu.csv`, `policy_menu.csv` | Fifteen complete policies in the standard T3 slowdown, including the distinction between an average service target and a target in every shift |
+| `price_examples.csv`, `price_intervals.csv` | Four Adaptive rules in the S3 concentration experiment, with fees up to 400 for interval widths |
+| `cost_coefficients.csv`, `penalty_regions.csv`, `fixed_price.csv` | Unrestricted nonnegative fees, entry penalties, empty or bounded intervals and a fixed fee of 400 |
+| `cost_coefficients_450.csv`, `penalty_regions_450.csv` | Same slowdown paths with a 450-tick service deadline in place of 600 |
+| `paired_deadlines.csv`, `controller_example.csv` | Joint resampling at two service deadlines and a six-policy example that distinguishes the controller from the number of backups |
+| `expanded_menu.csv`, `cpu_contrasts.csv` | Four versus six available rules and sensitivity of the 22 T3 mean contrasts to numerical inference |
 
-For the optional checks, install [the dependencies](requirements.txt) in a separate environment. The model and native witness checks need a C++17 compiler and Make.
+## Training and matched service runs
+
+Each ResMP fit sampled 4,320 episodes in 120 updates. In the steady scenario, all six rollouts in each group earned the same score. The other five scenarios supplied 3,600 episodes per fit for optimization. The [training check](scripts/summarize_training.py) uses the [43,200 episode records](data/diagnostics/training_episodes.csv.gz) to recompute scores, within-group dispersion, inclusion decisions and decision counts. It checks the selected update against each curve and its validation records. The [breakdown](data/diagnostics/training_by_regime.csv) separates the full training period from the updates leading to each selected checkpoint.
+
+The [pre-slowdown archive](data/diagnostics/README_prefix.md) covers all 8,925 L2 pairs. The order stream is identical within each pair. Events before tick 200 differ in 425 of 6,000 fitted-policy pairs and in none of 2,925 pairs for the other policies. All remain in the estimates. Replacing each normal baseline in the S2 grid by the mean of its twelve repeats preserves all 120 signs.
+
+For T3, the [additional CPU runs](data/diagnostics/cpu_t3.csv.gz) evaluate both branches independently with one thread and one stream at a time. The early event and control digests agree in 520 of 520 pairs. In the archived T3 results the early events differ for 33 of these pairs. Replacing the fitted outcomes with the CPU results preserves the signs of all 22 relevant mean differences. The largest absolute change is 4.68 ticks. This calculation leaves the 164 original tests unchanged.
+
+## Simulator and order replay
+
+The [event data dictionary](data/events/README.md) describes the 320 arrays, the 30,531 distinct requests they represent and their 488,496 rows. To reproduce the event histories on a CPU with a C++17 compiler and Make, use the numerical environment above.
 
 ```sh
-python3 -m venv .venv-full
-. .venv-full/bin/activate
+make -C src/rmfs_release all replay
+python -B scripts/replay_scene.py
+cmp outputs/figures/scene.json figures/src/scene.json
+python -B scripts/replay_limits.py
+python -B scripts/check_event_replay.py
+```
+
+The default library uses the platform's C++ shuffle. The optional [replay implementation](src/rmfs_release/replay_shuffle.hpp) reproduces the parking permutation draws for the original evaluation, with floating-point contraction enabled in the replay build. Replay scripts select that library before importing the simulator. They check every event field against the archived arrays. The service replay additionally compares 58,056 pre-scan observations from the 40 disrupted Adaptive runs. Small floating-point or toolchain differences may change a trajectory. An exact mismatch fails these checks.
+
+The source tree includes training and evaluation code, ten selected ResMP checkpoints, six FlowGate-v4 checkpoints and validation records. The public workflow starts from the archived evaluations. The original batch training driver also expects training state, protocol files and frozen inputs outside the release. The complete order histories cover the four selected T3 policies. Other L2 runs include the input stream and events strictly before tick 200.
+
+## Models, proofs and artwork
+
+Install the [remaining dependencies](requirements.txt) in the same Python 3.12 environment. The proof and model checks require the default simulator built above. The [figure guide](figures/STYLE_GUIDE.md) lists the font, LibreOffice, Poppler and optional Blender requirements.
+
+```sh
 python -m pip install -r requirements.txt
-make -C src/rmfs_release
 python -B scripts/check_models.py
+python -B scripts/replay_actions.py
+python -B scripts/cpu_sensitivity.py --saved
 python -B theory/verify_proofs.py --native
+python -B theory/verify_extensions.py
+python -B scripts/build_all_figures.py
 ```
 
-The CPU check loads ten ResMP and six FlowGate-v4 checkpoints and evaluates zero inputs on five layouts each. The [proof verifier](theory/verify_proofs.py) exercises 20 symbolic checks, 31 SMT checks, 508,782 floating-point boundary and predecessor cases, six dwell rounding examples and six native witnesses.
+The [action replay](scripts/replay_actions.py) uses both [recorded action sequences](data/diagnostics/action_example.npz) on both branches of PIBT demand stream 80003 with ResMP fit 1731. It checks equality of the first ten policy inputs and the resulting event digests. The [CPU script](scripts/cpu_sensitivity.py) summarizes the distributed runs with `--saved`. Use `--smoke` for twelve fresh runs, or omit the flag for all 1,040, writing to `outputs/cpu/`. The distributed replay used Python 3.12.14, NumPy 1.26.4 and PyTorch 2.15.0 on macOS arm64. Results can depend on the hardware and numerical libraries.
 
-The public workflow starts with archived run records. It includes the simulator, training and evaluation source, selected weights and summary traces. The original batch driver expects additional training state, protocol files and frozen inputs. Full per-order event archives and the distributed training environment are outside this release. The commands above neither retrain the policies nor launch the batch driver.
+The model check loads all 16 checkpoints on five layouts. The first proof checker covers 20 symbolic identities, 31 SMT obligations, 508,788 binary32 examples and six native witnesses. The second adds 11 SMT checks and 525,288 guard states at fixed loaded counts. See the [proof dossier](theory/PROOFS_DOSSIER.md) for domains and assumptions. The figure builder creates nine article and six supplementary PDFs with color and grayscale proofs.
 
-## Rebuild the figures and supplement
-
-See the [figure guide](figures/STYLE_GUIDE.md) for source files, fonts and external tools. Plotting requires NumPy, pandas, Matplotlib and Pillow. The two editable diagrams use LibreOffice and Poppler for export.
+To typeset the supplement with the distributed figures and tables, use a TeX installation with `elsarticle`.
 
 ```sh
-python -B scripts/build_all_figures.py
-mkdir -p outputs/supplement
-cd supplementary
-for pass in 1 2 3; do
-  pdflatex -halt-on-error -interaction=nonstopmode -output-directory=../outputs/supplement -jobname=Online_Supplement online_supplement.tex || exit 1
-done
+make -B -C supplementary
 ```
-
-The supplement reads the distributed figures and table bodies. Rebuilt files go under `outputs/`. PDF metadata and font substitution can affect byte identity.
 
 ## Attribution
 
-Use [CITATION.cff](CITATION.cff) and the repository revision when citing the software. The accompanying work is a research manuscript. The authors used Codex and Antigravity for assistance with software, analysis, figures and drafting. See the [MIT license](LICENSE).
+Cite the research manuscript and the software revision using [CITATION.cff](CITATION.cff). OpenAI Codex (GPT-6) and Google Antigravity (Gemini 4) assisted with software, analysis, figure preparation and drafting. See the [MIT license](LICENSE).

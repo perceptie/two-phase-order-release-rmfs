@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Who waits when a workstation slows down? Order release and reassignment in robotic mobile fulfillment systems"
+title: "Two-phase order release and reassignment under workstation slowdowns in robotic mobile fulfillment systems"
 message: "If you use this code, trained checkpoints, datasets, or proof-verification suite, please cite the accompanying manuscript."
 type: software
 authors:
@@ -17,6 +17,6 @@ keywords:
   - robotic mobile fulfillment systems
   - order release control
   - congestion containment
-  - workstation binding
+  - workstation reassignment
   - workload control
   - graph reinforcement learning

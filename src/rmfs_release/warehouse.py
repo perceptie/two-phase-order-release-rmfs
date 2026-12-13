@@ -1,6 +1,7 @@
 """Python/NumPy interface to the C++17 lifelong RMFS warehouse simulator."""
 from __future__ import annotations
 import ctypes as C
+import os
 from functools import lru_cache
 from pathlib import Path
 import numpy as np
@@ -29,7 +30,8 @@ EVENT_COLUMNS = ("release", "assignment", "pickup", "delivery", "robot")
 
 I, F, D, P = C.c_int, C.c_float, C.c_double, C.c_void_p
 IP, FP, DP = C.POINTER(I), C.POINTER(F), C.POINTER(D)
-lib = C.CDLL(str(Path(__file__).resolve().with_name("libwarehouse_rmfs.so")))
+_dll = "libwarehouse_replay.so" if os.getenv("RMFS_REPLAY") == "1" else "libwarehouse_rmfs.so"
+lib = C.CDLL(str(Path(__file__).resolve().with_name(_dll)))
 for _name, _args, _ret in [
     ("wh_error", [], C.c_char_p), ("wh_map", [I, I, IP, I], I),
     ("wh_create", [I, I, I, I, I, IP, I], P), ("wh_destroy", [P], None),
