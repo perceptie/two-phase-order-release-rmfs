@@ -1,0 +1,19 @@
+Restoring ordinary priority on stream 80006 at 1015 instead admits [1111] holds [1170] misses recorded dispatch for []
+Restoring ordinary priority on stream 80006 at 1016 instead admits [1111] holds [1114] misses recorded dispatch for [1114]
+Restoring ordinary priority on stream 80006 at 1020 instead admits [1111] holds [1115, 1348] misses recorded dispatch for [1115]
+Restoring ordinary priority on stream 80006 at 1036 instead admits [1111] holds [1149] misses recorded dispatch for []
+Restoring ordinary priority on stream 80006 at 1041 instead admits [1111] holds [1154] misses recorded dispatch for [1154]
+Fixed-event feasibility witness ('PIBT', 80006, 'L2-StationDegradation', 'AdaptiveDwell-PhaseCap') per-bank areas [54743, 16304, 11344, 15168, 9, 114] [54743, 16290, 11344, 15168, 9, 114]
+Total pre-release order-ticks 97682 to 97668 with dispatch and delivery held fixed
+Restoring ordinary priority on stream 80009 at 1068 instead admits [1308] holds [1312] misses recorded dispatch for []
+Restoring ordinary priority on stream 80009 at 1072 instead admits [1145] holds [1167] misses recorded dispatch for [1167]
+Stream 80009 order, zone, bank, arrival, before, after, assignment 1308 3 3 1017 1068 1076 1136
+Stream 80009 order, zone, bank, arrival, before, after, assignment 1312 4 3 1019 1076 1068 1080
+Stream 80009 order, zone, bank, arrival, before, after, assignment 1365 3 0 1069 1070 1069 1161
+Tight bank 0 witness ('PIBT', 80009, 'L2-StationDegradation', 'AdaptiveDwell-PhaseCap') per-bank areas [41593, 9148, 12368, 11118, 38, 14] [41592, 9148, 12368, 11118, 38, 14]
+Ordinary scans on paths 160 ticks before clearance 231019 orders 244248
+Distinct loaded / before / limit / weight cases 4040
+40 slowdown Adaptive paths, bank 0 queue with spare capacity [('PIBT', 80009, 1069, 1)]
+All 40 Adaptive slowdown histories admit their bank 0 minima under fixed dispatch records and flexible scan priority.
+PIBT 80000 at 200 and 201. Observed service [4.0, 16.0] limits 48 and 12
+The witnesses change priority at multiple scans. Fixed dispatch keeps delivery times unchanged.

@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: "Two-phase order release and reassignment under workstation slowdowns in robotic mobile fulfillment systems"
+message: "If you use this code, trained checkpoints, datasets, or proof-verification suite, please cite the accompanying manuscript."
+type: software
+date-released: "2026-12-24"
+authors:
+  - family-names: Wang
+    given-names: Zixi
+    email: "zixi.wang@zju.edu.cn"
+    orcid: "https://orcid.org/0009-0005-0050-1598"
+    affiliation: "The State Key Laboratory of Industrial Control Technology, Institute of Cyber-Systems and Control, Zhejiang University, Hangzhou 310027, China"
+  - family-names: Wu
+    given-names: Weimin
+    email: "wmwu@iipc.zju.edu.cn"
+    orcid: "https://orcid.org/0000-0002-1958-1920"
+    affiliation: "The State Key Laboratory of Industrial Control Technology, Institute of Cyber-Systems and Control, Zhejiang University, Hangzhou 310027, China"
+repository-code: "https://github.com/perceptie/two-phase-order-release-rmfs"
+license: MIT
+keywords:
+  - robotic mobile fulfillment systems
+  - order release control
+  - congestion containment
+  - workstation reassignment
+  - workload control
+  - graph reinforcement learning

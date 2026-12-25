@@ -1,0 +1,188 @@
+Executed robot-ticks, through clearance, block tails 14602060360 14396954040 205106320
+
+Two minus Adaptive by primary bank, ticks per order. Negative means faster.
+PIBT whole shift
+  Bank 0 through 5 and pooled 1 to 5. Orders [5981, 5842, 5767, 5839, 3547, 3555, 24550]
+  Mean differences [-235.77605617, -49.3022781, -40.47499503, -56.98049096, -11.54895336, -15.10067541, -38.77288947]
+  Streams improved [20, 20, 18, 20, 17, 18, 20]
+  Streams with any loss in banks 1 to 5 3
+  Largest single-bank increase at a normal bank 80010 5 183 11.95082
+PIBT [200,700)
+  Bank 0 through 5 and pooled 1 to 5. Orders [2298, 3863, 2231, 1470, 1587, 1473, 10624]
+  Mean differences [-423.69711991, -54.6681864, 15.65036355, 4.59517273, 6.52131481, 7.84121536, -14.2303903]
+  Streams improved [20, 20, 5, 7, 7, 3, 18]
+  Streams with any loss in banks 1 to 5 19
+  Largest single-bank increase at a normal bank 80006 2 108 53.805556
+TG-PIBT whole shift
+  Bank 0 through 5 and pooled 1 to 5. Orders [5981, 5842, 5767, 5839, 3547, 3555, 24550]
+  Mean differences [-229.99769578, -17.93279939, -21.71990864, -38.1561304, 2.46416595, 0.58113589, -18.15518315]
+  Streams improved [20, 17, 17, 20, 5, 9, 20]
+  Streams with any loss in banks 1 to 5 16
+  Largest single-bank increase at a normal bank 80014 2 248 27.133065
+TG-PIBT [200,700)
+  Bank 0 through 5 and pooled 1 to 5. Orders [2298, 3863, 2231, 1470, 1587, 1473, 10624]
+  Mean differences [-410.8835125, -28.32760332, 21.69077843, 4.33170057, 5.8329144, 3.86092049, -3.86415145]
+  Streams improved [20, 19, 2, 2, 1, 3, 12]
+  Streams with any loss in banks 1 to 5 20
+  Largest single-bank increase at a normal bank 80014 2 104 57.711538
+
+Primary-bank cohorts. Two minus Adaptive, equal shifts, negative is faster.
+ PIBT 80006, released and unfinished at 1176 248
+PIBT bank 0 transfers, released before 200 [2596, 997] mean backlog at 200 before scan [53.4, 36.25]
+ Full-shift change in banks 1-5, F, N, F minus N [-38.7728895, -37.4129842, -1.3599053] shifts with positive changes [0, 0, 9] range of F minus N [-34.4197731, 36.8009592]
+ Two outstanding releases compared with the global benchmark of 144, peak 209 shifts above 17 ticks above 7015
+ Bank 0, Adaptive vs Static. Less robot time, later delivery, both 2781 2800 1470
+ Window orders for 1 and 2-5 [3863, 6761]
+ Window changes for 1, 2-5, 1-5, normal 1-5 [-54.668186, 9.404714, -14.23039, -32.102784]
+ Contributions to 1-5, equal-bank 1-5 change, whole shift 2-5 [-20.131303, 5.900913, -4.012024, -35.364575]
+ Shifts with loss for pooled 2-5, all four separately, gain for pooled 1-5 15 8 18
+ Window change in the slowdown increment, 1-5 17.872394
+ Banks 2-5 contributions per full-shift order in those banks, by arrival window [-0.2570815, 3.3711838, -38.4786775] post-window gains 20
+ Window bank 1 transfers to 2, release change, extra-delay change, banks 2-5 robot time [101.4, -39.9702205, 13.0861966, 8.2530403]
+ Adaptive vs Static. Bank 0 later releases and those assigned no later 3634 636
+ Adaptive min/max peak outstanding releases 198 248
+TG-PIBT bank 0 transfers, released before 200 [2661, 1004] mean backlog at 200 before scan [51.45, 33.45]
+ Full-shift change in banks 1-5, F, N, F minus N [-18.1551831, -28.9514334, 10.7962502] shifts with positive changes [0, 0, 20] range of F minus N [0.0272727, 23.2102318]
+ Two outstanding releases compared with the global benchmark of 144, peak 150 shifts above 1 ticks above 12
+ Bank 0, Adaptive vs Static. Less robot time, later delivery, both 2693 3576 2002
+ Window orders for 1 and 2-5 [3863, 6761]
+ Window changes for 1, 2-5, 1-5, normal 1-5 [-28.327603, 10.338366, -3.864151, -22.900819]
+ Contributions to 1-5, equal-bank 1-5 change, whole shift 2-5 [-10.356177, 6.492026, 1.477742, -18.096109]
+ Shifts with loss for pooled 2-5, all four separately, gain for pooled 1-5 19 14 12
+ Window change in the slowdown increment, 1-5 19.036668
+ Banks 2-5 contributions per full-shift order in those banks, by arrival window [0.1144601, 3.6899877, -21.9005563] post-window gains 20
+ Window bank 1 transfers to 2, release change, extra-delay change, banks 2-5 robot time [117.9, -32.088576, 31.4400359, 6.4585195]
+ Adaptive vs Static. Bank 0 later releases and those assigned no later 3976 0
+ Adaptive min/max peak outstanding releases 130 160
+
+Proposition 1 over [200,700), then Theorem 3 through clearance
+  PIBT PhaseCap observed, bound, tight runs, excess ticks, excess area [722212, 721955, 5, 0, 0]
+  At 201. B, L, R, K, C, instantaneous excess, conditional q, observed Q 42 32 40 12 32 10 2 2
+  PIBT AdaptiveDwell-PhaseCap observed, bound, tight runs, excess ticks, excess area [1134825, 1134824, 19, 1897, 6858]
+  PIBT first release difference before four ticks elapsed 16
+  Bank 0 limit, service path, residual in (S6) [ 4.8608005e+01  2.0549975e+01 -4.3182000e-02]
+  Reverse substitutions short of pickups, first example 20 (80000, 229, 101, 99)
+  Bank 0 scans with pending orders and slack [(80009, 1069)]
+  Pre-release gaps to separate bank minima [1, 210, 0, 566, 109, 187]
+  TG-PIBT PhaseCap observed, bound, tight runs, excess ticks, excess area [1034269, 1034269, 20, 11304, 31863]
+  TG-PIBT AdaptiveDwell-PhaseCap observed, bound, tight runs, excess ticks, excess area [1315455, 1315455, 20, 9532, 30394]
+  TG-PIBT first release difference before four ticks elapsed 4
+  Bank 0 limit, service path, residual in (S6) [ 75.737793 -28.71903    0.      ]
+  Reverse substitutions short of pickups, first example 20 (80000, 234, 87, 86)
+  Bank 0 scans with pending orders and slack []
+  Pre-release gaps to separate bank minima [0, 0, 0, 0, 0, 0]
+ Fleet waiting bound. Runs, positive bounds, min and max observed area 120 0 2514 61423
+
+Common ranking. Additional comparisons outside F2
+W-RMFS-6Z PIBT Both minus Bank. Overall difference, equal histories -0.991366 0
+  Feedback minus Both. Diff in spillover, bank 0, whole mean, losses, late-450 excess and losses -49.05401 19.457162 -35.578469 0 2.399898 15
+W-RMFS-6Z TG-PIBT Both minus Bank. Overall difference, equal histories 0.036386 11
+  Feedback minus Both. Diff in spillover, bank 0, whole mean, losses, late-450 excess and losses -9.650933 25.965395 -2.644851 9 2.226777 15
+W-Kiva-Asym PIBT Both minus Bank. Overall difference, equal histories -0.758402 0
+  Feedback minus Both. Diff in spillover, bank 0, whole mean, losses, late-450 excess and losses -44.769636 27.990685 -30.942169 0 0.594704 10
+W-Kiva-Asym TG-PIBT Both minus Bank. Overall difference, equal histories 0.206641 5
+  Feedback minus Both. Diff in spillover, bank 0, whole mean, losses, late-450 excess and losses -7.956772 35.807735 0.32644 11 4.085944 15
+
+Complete policies. T3, 6Z slowdown
+PIBT ticks per arrival, bank 0, others, mean tardiness at 450, reassignment %
+                            mean_o2d   bank0_o2d  healthy_o2d  tardiness_450  rebind_pct
+method                                                                                  
+PhaseCap                  222.754062  310.332654   201.166577       4.628822    0.000000
+AdaptiveDwell-PhaseCap    179.305557  329.633195   142.374772       7.192769    0.000000
+PrimalDual+PhaseCap       179.381936  309.503447   147.421968       3.818419    0.000000
+Elastic2-AdaptiveDwell    101.703869   93.857139   103.601883       0.000000   37.629567
+Elastic2-ResMP            100.725476   93.326896   102.507382       0.000000   37.524951
+JSQ-Bind                  116.203633  124.717892   114.125223       0.000000   34.648748
+ElasticAll-AdaptiveDwell   86.301210   82.801564    87.149211       0.000000   63.078223
+ Adaptive minus PrimalDual+PhaseCap wins 10 bank 0 losses 20 tardy losses 20 tardiness crossover 0.022635
+ Adaptive minus PhaseCap wins 20 bank 0 losses 20 tardy losses 19 tardiness crossover 16.945943
+ ResMP2 minus Two at 100, by fit {731: 0.283921, 1731: -1.468725, 2731: -0.601618, 3731: -3.79928, 4731: 0.170654}
+ Shifts faster with fewer transfers, ResMP2 vs Two 6
+ ResMP2 failures of strict under 80 by fit {731: 18, 1731: 17, 2731: 18, 3731: 17, 4731: 18} at least one fit 18
+TG-PIBT ticks per arrival, bank 0, others, mean tardiness at 450, reassignment %
+                            mean_o2d   bank0_o2d  healthy_o2d  tardiness_450  rebind_pct
+method                                                                                  
+PhaseCap                  136.575284  281.680440   100.900330       3.576118    0.000000
+AdaptiveDwell-PhaseCap    136.226638  305.996185    94.525570       5.585244    0.000000
+PrimalDual+PhaseCap       153.902926  284.371012   121.847009       3.295809    0.000000
+Elastic2-AdaptiveDwell     76.315345   75.998489    76.370387       0.000000   45.463722
+Elastic2-ResMP             73.945896   74.502239    73.780061       0.000000   45.420784
+JSQ-Bind                   79.136863   96.567968    74.868473       0.000000   35.011981
+ElasticAll-AdaptiveDwell   64.014043   65.181418    63.722164       0.000000   81.826082
+ Adaptive minus PrimalDual+PhaseCap wins 20 bank 0 losses 20 tardy losses 20 tardiness crossover 7.720806
+ Adaptive minus PhaseCap wins 10 bank 0 losses 20 tardy losses 20 tardiness crossover 0.173531
+ ResMP2 minus Two at 100, by fit {731: -3.879784, 1731: -2.372734, 2731: -1.16486, 3731: -2.288278, 4731: -2.356279}
+ Shifts faster with fewer transfers, ResMP2 vs Two 8
+ Fee crossings for policies with different access
+   Elastic2-AdaptiveDwell vs JSQ-Bind 26.995673
+   ElasticAll-AdaptiveDwell vs Elastic2-AdaptiveDwell 33.829768
+   Elastic2-AdaptiveDwell vs AdaptiveDwell-PhaseCap 131.778241
+   ElasticAll-AdaptiveDwell vs JSQ-Bind 32.303985
+   JSQ-Bind vs AdaptiveDwell-PhaseCap 163.057825
+  Change in the bank 0 increment Elastic2-AdaptiveDwell vs AdaptiveDwell-PhaseCap -191.158735
+  Change in the bank 0 increment JSQ-Bind vs CONWIP -197.020642
+ ResMP2 failures of strict under 80 by fit {731: 5, 1731: 4, 2731: 5, 3731: 4, 4731: 5} at least one fit 6
+  At fee 100 unrestricted eligible 15 cheapest JSQ-Bind 114.148844 misses 19
+  At fee 100 average eligible 3 cheapest Elastic2-ResMP 119.36668 misses 4
+  At fee 100 every stream eligible 1 cheapest ElasticAll-AdaptiveDwell 145.840125 misses 0
+  Misses Two, ResMP2 7 4
+  Separate CPU evaluation. Misses by fit {731: 4, 1731: 4, 2731: 5, 3731: 4, 4731: 3}
+
+Fee and penalty examples. Sorted paired indices as in Table S8
+ Fee 180, no premium. Pairwise switch, Fixed and Two 0.3916571 [0.31000551 0.46653173]
+ Fee 400, premium 2. Winners on the nine retained shifts [('AdaptiveDwell-PhaseCap', 0), ('Elastic2-AdaptiveDwell', 6), ('Elastic3-AdaptiveDwell', 0), ('ElasticAll-AdaptiveDwell', 4)]
+  Wins on the omitted shift 1 of 10 mean cost 430.439698
+ Fee 400, premium 2, all strict wins 1 1 range of All minus Two [0.58856 0.58856]
+ Fee 400, premium 2, one at a time strict wins 4 10 range of All minus Two [-33.55563  20.60505]
+ Fee 400, premium 2, leave one out strict wins 6 10 range of All minus Two [-1.6355   4.38236]
+ Fee 400, premium 2, resampled strict wins 5607 10000 range of All minus Two [-20.39116  17.40103]
+  2.5% and 97.5% All minus Two [-10.20780335   9.92465104] best alternative minus Two [-10.20780335   9.8258529 ]
+ Deadline 450, fee 1360, premium 5.5. Fit, winner 731 Elastic3-AdaptiveDwell
+ Deadline 450, fee 1360, premium 5.5. Fit, winner 1731 Elastic2-ResMP
+ Deadline 450, fee 1360, premium 5.5. Fit, winner 2731 Elastic3-AdaptiveDwell
+ Deadline 450, fee 1360, premium 5.5. Fit, winner 3731 FlowGate-ResMP
+ Deadline 450, fee 1360, premium 5.5. Fit, winner 4731 FlowGate-ResMP
+
+Cross-side surcharge at fee 300, no tardiness premium, PIBT, concentration 0.65
+                          orders  cross  outgoing
+policy                                           
+AdaptiveDwell-PhaseCap     15662      0         0
+Elastic2-AdaptiveDwell     15662      0         0
+Elastic3-AdaptiveDwell     15662      0         0
+ElasticAll-AdaptiveDwell   15662   6547      4822
+                             share     cost300      plus50
+policy                                                    
+AdaptiveDwell-PhaseCap   0.0000000 380.0334194 380.0334194
+Elastic2-AdaptiveDwell   0.0000000 373.1387954 373.1387954
+Elastic3-AdaptiveDwell   0.0000000 400.1418626 400.1418626
+ElasticAll-AdaptiveDwell 0.4180415 353.9649335 374.8670078
+FlowGate-ResMP           0.0000000 366.8622371 366.8622371
+Elastic2-ResMP           0.0000000 377.7672253 377.7672253
+ Crossover of Two and All 45.8659309
+ Crossover of ResMP and All 30.8517314
+  Surcharge 50, fit 731 winner Elastic2-AdaptiveDwell 373.138795
+  Surcharge 50, fit 1731 winner FlowGate-ResMP 365.241372
+  Surcharge 50, fit 2731 winner Elastic2-AdaptiveDwell 373.138795
+  Surcharge 50, fit 3731 winner FlowGate-ResMP 358.767008
+  Surcharge 50, fit 4731 winner FlowGate-ResMP 350.729091
+  Winners after omitting one shift {'FlowGate-ResMP': 10}
+  Four rules at surcharge 50, individual winners {'Elastic2-AdaptiveDwell': 5, 'ElasticAll-AdaptiveDwell': 3, 'AdaptiveDwell-PhaseCap': 2} omit one {'Elastic2-AdaptiveDwell': 8, 'ElasticAll-AdaptiveDwell': 2}
+  All moves to opposite bank side ending on pickup side 1594
+  Alternative charge based on pickup and unloading endpoints, four rules [392.9042289, 386.0096049, 413.0126721, 377.5687721]
+ Original share of side 0-2 at concentration 0.2 0.54863496
+ Original share of side 0-2 at concentration 0.4 0.60484116
+ Original share of side 0-2 at concentration 0.65 0.66864479
+ Original share of side 0-2 at concentration 0.85 0.72001981
+
+Pre-scan pressure in the TG-PIBT ResMP example
+ Zone stock, loaded, pre-pickup and pending by bank [13 23  5 12  8  4] [24  4  7  4  7  5] [4 1 1 2 3 0] [1 1 0 0 0 1]
+ Maximum exact bank pressure 528 / 480. Computed ratio and pressure 1.100000023841858 9.536743128535363e-08
+ At tick 141 [14 24  5 12  8  4] [24  4  7  4  7  5] [5 2 1 2 3 1] [2 0 0 0 0 0]
+ Order ID, arrival, release
+[[152 141 141]
+ [153 141 144]
+ [154 142 144]]
+
+Plan calls, motion function (ms per executed tick) 0.716656 1.890972
+Elastic2-Naive PIBT L2-StationDegradation orders late at 450, total, expected tardiness 5 30531 0.0023931078493937452
+ElasticAll-AdaptiveDwell TG-PIBT L1-ContinuousWaves orders late at 450, total, expected tardiness 2 57561 0.00027293443806852

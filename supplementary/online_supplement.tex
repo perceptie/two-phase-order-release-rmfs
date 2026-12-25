@@ -1,0 +1,442 @@
+\documentclass[3p,times,10pt,authoryear]{elsarticle}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,booktabs,array,tabularx,graphicx,xcolor,microtype,setspace}
+\renewcommand{\ttdefault}{txtt}
+\definecolor{inkgreen}{HTML}{125440}
+\usepackage[colorlinks=true,linkcolor=inkgreen,urlcolor=inkgreen,hypertexnames=false]{hyperref}
+\newcommand{\papertitle}{Two-phase order release and reassignment under workstation slowdowns in robotic mobile fulfillment systems}
+\hypersetup{pdftitle={Online supplement to \papertitle}}
+\journal{Transportation Research Part E: Logistics and Transportation Review}
+\setstretch{1.048}
+\raggedbottom
+\graphicspath{{../figures/pdf/}{../figures/}}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\topfraction}{.94}
+\renewcommand{\bottomfraction}{.90}
+\renewcommand{\textfraction}{.05}
+\setlength{\textfloatsep}{10pt}
+\setlength{\intextsep}{9pt}
+\setlength{\floatsep}{10pt}
+\makeatletter
+\let\rows\@@input
+\makeatother
+% Keep all seven plates at their individual design widths.
+\newcommand{\platewidth}[1]{\ifcase#1\relax\or1\or.93\or.977\or.912\or.912\or.977\or.977\fi}
+\newcommand{\fig}[2]{\begin{figure}[!htbp]\centering
+\begingroup
+\setlength{\linewidth}{\platewidth{#1}\linewidth}
+\includegraphics[width=\linewidth]{figS#1.pdf}%
+\endgroup
+\caption{#2}\label{fig:s#1}\end{figure}}
+\newcommand{\tformat}{\centering\small\renewcommand{\arraystretch}{1.09}\setlength{\tabcolsep}{3pt}}
+\newcommand{\tnote}[1]{\par\smallskip\parbox{\linewidth}{\footnotesize #1}}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\begin{document}
+\hypersetup{linkcolor=inkgreen,urlcolor=inkgreen,citecolor=inkgreen}
+\begin{frontmatter}
+\title{Online supplement to \emph{\papertitle}}
+\ifdefined\reviewcopy\else
+\hypersetup{pdfauthor={Zixi Wang and Weimin Wu}}
+\author[zju]{\href{https://orcid.org/0009-0005-0050-1598}{Zixi Wang}}
+\ead{zixi.wang@zju.edu.cn}
+\author[zju]{\href{https://orcid.org/0000-0002-1958-1920}{Weimin Wu}\corref{cor1}}
+\ead{wmwu@iipc.zju.edu.cn}
+\cortext[cor1]{Corresponding author.}
+\address[zju]{The State Key Laboratory of Industrial Control Technology, Institute of Cyber-Systems and Control, Zhejiang University, Hangzhou 310027, China}
+\fi
+\end{frontmatter}
+\ifdefined\reviewcopy\else\vspace{-4pt}\enlargethispage{26pt}\fi
+
+{\small\noindent\textbf{Contents}\quad
+\hyperref[sec:s1]{S1 Demand and calibration} $\cdot$
+\hyperref[sec:s2]{S2 Control settings and training} $\cdot$
+\hyperref[sec:s3]{S3 Comparators and paired tests} $\cdot$
+\hyperref[sec:s4]{S4 Distribution of waiting} $\cdot$
+\hyperref[sec:s5]{S5 Transfer and operating conditions} $\cdot$
+\hyperref[sec:s6]{S6 Fees and service penalties} $\cdot$
+\hyperref[sec:s7]{S7 Computation and replication}\par}
+
+\section{Demand and calibration}\label{sec:s1}
+
+Matched runs share arrival times, pickup cells, primary unloading cells and robot requirements. Delivery ends at unloading. We group outcomes by primary bank and workloads by receiving bank.
+
+\paragraph{Balanced demand}
+Each layout receives four streams (seeds 10000--10003), averaging four arrivals per tick for 1,200 ticks. We multiply each global cap in $\{24,48,80,112,144,160\}$ by fleet size divided by 160 and round to the nearest integer. We maximize mean departures in steps $[300,1200)$, counting completion stamps in $(300,1200]$ and preferring smaller caps on ties. Table~\ref{tab:capacity} uses 360 separate calibration runs with priority inheritance with backtracking (PIBT), traffic guidance (TG-PIBT) or rolling-horizon collision resolution with prioritized planning (RHCR-PP).
+
+\begin{table}[!htbp]\tformat
+\caption{Geometry and balanced throughput. Constant work in process (CONWIP) and its shortest-queue variant use $C$ under each planner. Departure rates are orders per tick.}\label{tab:capacity}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+\toprule
+Layout & Grid & Cells & Z/B/S & Robots & $C$ & PIBT & TG-PIBT & RHCR-PP\\
+\midrule
+\rows capacity.tex
+\bottomrule
+\end{tabular*}
+\tnote{The Cells column counts traversable locations. Z/B/S denotes zones, active banks and unloading cells. Kiva has perimeter stations.}
+\end{table}
+
+\paragraph{Short demand}
+Let $h$ be the harmonic mean of the two priority planners' 6Z rates. The steady case (R1) has Poisson arrivals at $0.7h$ for 600 ticks. R2--R6 start at $0.5h$ and surge from step 120 through 449 at $1.7h$ times 1, 1.2, 1.4, 1.1 and 1, respectively. With probability 0.85 during a surge the origin is concentrated in zone 0 (R2), shifts among three zones (R3 and R6), rotates over eight intervals (R4) or draws from the first two zones with a common destination bank (R5). In R4 each concentrated order independently uses the next zone with probability 0.2. Only R6 has heavy orders and two robot classes. The heavy-order probability rises from 0.20 to 0.48. Robots with identifiers divisible by three can carry either load and do not move on odd ticks. All others handle ordinary orders only. The 12Z tests scale short rates by the ratio of layout throughput to 6Z throughput for the planner.
+
+\paragraph{Waves and slowdowns}
+Continuous waves (L1) run for 1,800 ticks at 90\% of balanced throughput (PIBT demand for RHCR-PP). In L2 all planners use 90\% of the layout's PIBT rate for 1,200 ticks. The favored bank and pair of zones advance every 300 ticks and attract a draw with probability 0.65 (L1) or 0.32 (L2). Other draws include all zones and cells. Pickup and unloading take four ticks. In the disrupted L2 run only, unloads at bank 0 starting in steps $[200,700)$ take 16 ticks (entry stamps 201--700).
+
+\clearpage
+\section{Control settings and training}\label{sec:s2}
+
+\subsection{Admission and resource accounting}
+
+Admission requires $P_z<c_z$ at pickup zone $z$ and $H_w=L_w+\alpha P_w<K_w$ at bank $w$. The global cap is inactive. Release increments $P_z$ and $P_w$. Pickup frees the origin slot and moves the order from $P_w$ to the loaded count $L_w$ until unloading ends. Static uses $(c,b,\alpha)=(40,48,1)$ under PIBT and RHCR-PP and $(30,24,0.35)$ under TG-PIBT.
+
+For $\widehat d_w$, Adaptive takes the maximum of an exponential mean of completed unloads (initial value four, update weight 0.25) and all active durations (elapsed plus exact remaining time). For entry during step $t$ the scan at $\sigma=t+1$ sees the full duration. Rounding half up gives
+\begin{equation}
+ \left\{\begin{aligned}
+ \kappa_w&=4/\max(4,\widehat d_w),\\
+ K_w&=\max\{4,\lfloor b_w\kappa_w+0.5\rfloor\},
+ \end{aligned}\right.
+\end{equation}
+where $\kappa_w$ is the relative service rate and $K_w$ is the effective bank limit computed from nominal limit $b_w$. Adaptive holds $b_w=b$, the residual message-passing policy (ResMP) updates $b_w$ every 20 ticks and both adjust $K_w$ every tick.
+
+\subsection{Graph observations and actions}
+
+The 49 inputs per storage, travel or workstation node comprise 23 local measures, three region indicators, four fleet ratios, nine demand and robot availability measures, six contrasts between regions and four reservation and service measures. Forecasts count robots entering a region or becoming free in 1--10, 11--25 and 26--50 ticks. Contrasts include order shares and relative occupancy. Edge inputs are forward and reverse flow, opposing requests per crossing and crossing capacity.
+
+For $n_z$ traversable cells in zone $z$, $|\mathcal Z|$ zones and $|\mathcal B|$ active banks, let $a_z=cn_z/24$, $a_w=b|\mathcal Z|/|\mathcal B|$ and $a'_w=\max(4,a_w\kappa_w)$. Pending counts are $Q_w^0$ by primary bank and $Q_z$ by zone. Write $R_z$ for outstanding releases from $z$. The last four features are $P_z/a_z$, $H_w/a'_w$, $\widehat d_w/4$ and $Q_w^0/a'_w$, zero elsewhere. With $[x]_0^1=\min(1,\max(0,x))$, pressure is
+\begin{equation}
+\left\{\begin{aligned}
+ p_Z&=\max_z (Q_z+R_z)/n_z,\qquad p_B=\max_w (H_w+Q_w^0)/a'_w,\\
+ g&=\max\left\{\left[(p_Z-2)/0.5\right]_0^1,\left[(p_B-1.10)/0.25\right]_0^1\right\}.
+\end{aligned}\right.
+\end{equation}
+Every 20 ticks, with $g>0$, normalized outputs $u_z,v_w,\xi_j$ set
+\begin{equation}
+ c_z=r\bigl(a_z(0.4+1.6u_z)\bigr),\quad
+ b_w=r\bigl(a_w(0.55+0.70v_w)\bigr),\quad
+ \psi_j=8g\xi_j ,
+\end{equation}
+where $\psi_j$ is the route price at node $j$ and $r$ rounds to the nearest integer with ties to even (minimum four). Prices apply only to zones and active banks. Zero pressure sets $c_z=3n_z$, $b_w=\max\{256,r(4a_w)\}$ and prices to zero.
+
+The controller computes bank ratios in binary32 and compares the result with 1.10 in double precision. In suite S1 (TG-PIBT, 120 robots, stream 90007, ResMP fit 2731), at tick 140 both L2 runs have $p_Z=23/24$ and $p_B=(24+0.35\cdot4+1)/24=1.10$ in exact arithmetic. The computed ratio $1.10000002384\ldots$ gives $g\approx9.54\times10^{-8}$, activating nominal bank limits of at most 30 instead of 256. Orders 152 and 153 arrive at tick 141 and enter at 141 and 144. The reported outcomes use the implemented comparison.
+
+\paragraph{Routing and heavy orders}
+For $G$, breadth-first search from the goal explores right, down, left and up in order. Along the resulting shortest path, each step $u\to v$ costs $1+1.7\,o_v+3.5 f_{vu}+1.5 h_{uv}+\psi_{\mathrm{node}(v)}$. Occupancy $o$, reverse traffic $f$ and opposing requests $h$ decay by 0.125 per tick and add 0.125 per event. TG-PIBT uses these costs to search for guidance paths. RHCR-PP charges $1+\psi_{\mathrm{node}(v)}$ for moving to or waiting at $v$. It preserves first moves of vacancy chains. After 35 ticks without delivery, recovery protects the first move of the assigned order with lowest identifier until delivery.
+
+A local shortage requires an idle light robot and no idle heavy robot in or next to the zone; a loaded heavy robot expected to finish within ten ticks and reach pickup within 25 ticks in total waives it under unobstructed travel.
+
+\clearpage
+\subsection{Policy estimation}
+
+For each attention head, let $q_i,k_i,v_i$ be linear projections of node $i$, $e_{ji}$ the projected directed edge and $a$ a learned vector. For incoming neighbors $j$ and the node itself, the layer uses
+\[
+ \alpha_{ij}=\operatorname{softmax}_{j}\bigl(a^\top\operatorname{LeakyReLU}(q_i+k_j+e_{ji})\bigr),
+ \qquad m_i=\sum_j\alpha_{ij}v_j .
+\]
+Each node attends to incoming neighbors and itself, with zero edge input for a self connection. The layer projects the concatenated messages, adds the node representation and applies normalization and a residual feed-forward network. Output heads use local and pooled features.
+
+Table~\ref{tab:fit} gives the separate fits for each priority planner on short 6Z scenarios. Training randomizes the timing of surges, rates, hotspot positions and the affected bank for correlated demand. Six rollouts per scenario and update share an order stream and use three pairs of opposite exploration draws. The episode score is
+\[
+ -\left(\overline W+0.15W_{95}+0.10 C_{\rm clear}+6{,}000 f_{\rm open}\right).
+\]
+The first two terms use the mean and 95th percentile of delivery time. Clearance runs from the end of arrivals to the final delivery and is set to zero in R1. The scoring routine counts elapsed time for any order still open at the training cutoff of 6,000 ticks and penalizes the open fraction $f_{\rm open}$. For backlog area $A$, fleet size $N$ and $D$ deliveries in 20 ticks, the reward is $-A/(20N)+0.025D/20$. The environment also deducts $40$ times the open count divided by $N$ on timeout. Training and validation reject unfinished runs. We standardize episode scores and discounted returns across paired exploration draws before combining them. Groups with score standard deviation below $10^{-6}$ do not update the policy.
+
+Within an episode all nodes and reviews share one exploration vector per output head. Marginal standard deviations scale with feature norms. We clip marginal likelihood ratios and average the objective, entropy and divergence over active scalars. Positive pressure activates prices and, where demand is pending or load including pending orders reaches 75\% of the nominal action limit, capacity outputs. Validation uses short scenarios only; transfer updates the graph without retraining, and RHCR-PP reuses the PIBT fit.
+
+\begin{table}[!htbp]\tformat
+\caption{ResMP fitting and selection. Counts apply to a single initialization for one priority planner. Each fitted model also supplies the backup variant ResMP2.}\label{tab:fit}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Component & Specification\\
+\midrule
+Encoder & Three edge-conditioned layers of a graph attention network (GATv2), width 128, four heads, layer normalization, sigmoid linear units and attention pooling\\
+Outputs & Pickup limits, nominal bank limits and regional route prices every 20 ticks\\
+Model size & 456,071 parameters\\
+Initial capacity heads & Zero feature weights, with constant terms $-0.5108256$ for pickup and $0.5877867$ for banks\\
+Environment & Six zones, 160 robots, R1--R6, four ticks each for pickup and unloading\\
+Initialization seeds & 731, 1731, 2731, 3731 and 4731 per priority planner\\
+Demand & Seeds from 0--9999, rate multipliers from 0.85 to 1.15, surge starts from 100 to 140 and ends from 415 to 485\\
+Sampling & 120 updates, six scenarios per update, six rollouts per scenario, 4,320 episodes per fit. Only 3,600 contributed to updates. All 720 R1 episodes fell below the score dispersion threshold\\
+Optimization & Proximal policy optimization with state-dependent exploration, AdamW with weight decay $10^{-4}$ and cosine decay from $3\times10^{-4}$ to $3\times10^{-5}$\\
+Advantage & Episode weight 0.8, return weight 0.2, discount 0.995 per decision\\
+Update limits & At most four epochs, target batch size 128, gradient norm limit 0.5\\
+Regularization & Probability ratio clipped to $[0.8,1.2]$, entropy coefficient 0.001 and Kullback--Leibler stopping threshold 0.015\\
+Selection & Minimum mean delivery time over 24 validation streams (six scenarios, seeds 10000--10003) at initialization and every tenth update. The chosen checkpoints follow 1,200--3,600 contributing episodes\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\section{Comparators, service outcomes and paired tests}\label{sec:s3}
+
+\subsection{Complete operating policies}
+
+Table~\ref{tab:service} compares complete policies. Immediate releases on arrival. Constant work in process (CONWIP) uses the limit in Table~\ref{tab:capacity}. ZoneCap holds an origin slot through delivery (60 for PIBT, 64 for TG-PIBT). Wave reviews this cap every 120 ticks. Periodic workload control (WLC) checks both resources every ten ticks with pre-pickup weight 0.5 and no starvation trigger. Static, Adaptive and ResMP follow Section~\ref{sec:s2}. PrimalDual uses nominal limits 40 and 48 and unit weight. FlowGate is the single-phase FlowGate-v4 baseline. Every 20 ticks each of its three fitted models sets origin limits between four and $\lfloor3.5n_z\rfloor$ and adjusts route prices. Each release counts against the origin until delivery.
+
+Join the shortest queue (JSQ) releases in arrival order under CONWIP. It takes the lower committed count at the primary or the same backup as Two. Naive compares loaded counts under ZoneCap. Two and ResMP2 compare workload divided by effective capacity with one backup. All extends Adaptive to every bank. Under this normalized comparison, a feasible primary keeps a tie and an alternative must improve the ratio by more than $10^{-6}$. Under PIBT at a fee of 100 with no tardiness penalty, the fitted mean favors ResMP2 over Two during the slowdown, but two of five fits cost more.
+
+\begin{table}[!htbp]\tformat
+\caption{Service on 6Z. Times in ticks average 20 streams per scenario (lower is faster). The short-scenario mean gives R1--R6 equal weight. P95 and P99 are means of within-run 95th and 99th percentiles. $T_{450}$ averages ticks beyond 450 over every arrival, including zeros.}\label{tab:service}
+\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{0.996}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrrr@{}}
+\toprule
+& & Short & \multicolumn{4}{c}{Continuous waves} & \multicolumn{4}{c}{Slowdown}\\
+\cmidrule(lr){3-3}\cmidrule(lr){4-7}\cmidrule(l){8-11}
+Planner & Policy & Mean & Mean & P95 & P99 & $T_{450}$ & Mean & P95 & P99 & $T_{450}$\\
+\midrule
+\rows service.tex
+\bottomrule
+\end{tabular*}
+\tnote{Dashes denote untested cases. Mean tardiness rounds to zero for five late orders in 30,531 (Naive, PIBT, slowdown) and two in 57,561 (All, TG-PIBT, waves).}
+\end{table}
+
+\clearpage
+\subsection{Individual limits and inference}
+
+In T2, contention triggers ranking. Eligible orders aged at least 260 go first by arrival and identifier. For younger orders we use route cost, age and heavy-robot shortages. To forecast new unloads, ResMP and ResMP2 round the estimated duration. FlowGate-v4 and the R6 shortage test can read the current service setting.
+
+Matching uses idle robots by identifier and orders by insertion. PrimalDual starts at zero and adds $0.35(\ell-0.75)$ to each regional price $\lambda$ every ten ticks, clipping to $[0,6]$. Load $\ell$ adds to occupancy 0.55 times the stalled fraction of moves, 0.15 times opposing requests per cell per tick and 0.25 times the fraction of robots in service. Stalls and conflicts use eight ticks. Route prices are $\lambda[(p_Z-2)/0.5]_0^1$. Before age 260, nominal limits are divided by $1+0.15\lambda$.
+
+Of 24,767 benchmark runs, 17,885 distinct runs contribute to 164 comparisons and 3,120 paired differences (Table~\ref{tab:families}). We retain two repeated pairs of vectors in F1. Inference conditions on the five ResMP or three FlowGate-v4 fits averaged within seed. We weight pooled scenarios equally and enumerate $2^n$ sign assignments under sign exchangeability. Wilcoxon drops zeros and uses automatic method selection in SciPy 1.15.3. Both tests are two-sided ($p=1$ for all-zero vectors), adjusted separately by Holm within family. Pointwise 95\% bias-corrected and accelerated (BCa) intervals use 10,000 draws (seed 20261212) or a singleton for constant data. Five exclude zero without passing both tests. For Two against Adaptive at bank 0 in F3, both adjusted $p$-values are 0.000126 under each planner.
+
+\begin{table}[!htbp]\tformat
+\caption{Prespecified comparisons by family. A result is favorable or reversed only if both adjusted probabilities are below 0.05, with the sign determined by the mean difference.}\label{tab:families}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Family & Setting & Seeds & Tests & Favorable & Reversed & Inconclusive\\
+\midrule
+\rows families.tex
+\midrule
+& Total && 164 & 146 & 4 & 14\\
+\bottomrule
+\end{tabular*}
+\tnote{Two further review-frequency checks in T6, the sensitivity series and the supplementary mechanism and decision analyses lie outside these families.}
+\end{table}
+
+Figure~\ref{fig:s1} compares Pickup (zone limit until collection), Bank (receiving limit until unloading), Both and Feedback (both limits with service feedback), where spillover is the extra delay for orders originally due outside bank 0. In 6Z waves, clearance accounts for 251.33 of 439.34 ticks saved under PIBT and 688.78 of 957.61 under TG-PIBT (Section~\ref{sec:s4}).
+
+\paragraph{Additional mechanism comparisons}
+Adding Pickup to Bank changes 6Z slowdown delivery time by $-0.99$ ticks under PIBT and $+0.04$ under TG-PIBT. In the latter, 11 of 15 histories coincide. On Kiva under TG-PIBT, Feedback cuts spillover by 7.96 relative to Both, but adds 35.81 ticks at bank 0, 0.33 across the warehouse (11 of 15 shifts worsen) and 4.09 to mean tardiness beyond 450.
+
+In T3, JSQ cuts bank 0's additional delay by 180.12 and 197.02 ticks relative to CONWIP. Both have a global limit of 144. Two exceeds this count on 17 of 20 PIBT shifts and one TG-PIBT shift. With TG-PIBT and no premium, Two beats All and Adaptive between fees of 33.83 and 131.78. Adding JSQ removes this interval. All gives way to JSQ at 32.30, then to Adaptive at 163.06.
+
+\paragraph{Service targets in Section~7.5}
+For TG-PIBT we average fits within shifts and check all 20 shifts together and each subset of 19. In every set ResMP2 averages below 76 at bank 0. All stays below 76 on every shift. No rival clears even 86 on every shift. At fees of 60 and 150, JSQ beats all 14 rivals and ResMP2 beats all rivals averaging below 86. Costs are affine in the fee and eligibility expands as the target rises. The choices therefore hold throughout both ranges.
+
+\clearpage
+\fig{1}{Changes under common ranking (T2), computed before rounding the means in Table~2 of the article. Delivery time is (a) Both minus Bank and (b) Both minus Pickup. Spillover is (c) Both minus Pickup and (d) Feedback minus Both. Negative values favor the addition. Mean bars share a scale. The detail plots use $12\times$, $1\times$, $4\times$ and $12\times$ the scale of (b). Each row shows 15 paired differences, their mean (diamond) and its pointwise 95\% BCa interval. Panel (a) averages R1--R6 per seed.}
+
+\section{Distribution of waiting}\label{sec:s4}
+
+\subsection{The queue after arrivals stop}
+
+For a run with $m$ arrivals, let $W_i$ be order $i$'s time from arrival to delivery. In window $k$ of 300 ticks, $\bar Q_k$ counts orders pending release on average, $\bar P_k$ released orders awaiting pickup completion and $\bar L_k$ loaded orders. The time per arrival accumulated after tick 1,800 in L1 is
+\begin{equation}
+ A_{\rm after}=\frac{1}{m}\left\{\sum_i W_i-300\sum_{k=1}^{6}(\bar Q_k+\bar P_k+\bar L_k)\right\}
+             =\frac1m\sum_i\pos{d_i-1800}.
+\end{equation}
+The identity holds because the interval $[a_i,d_i)$ contributes one order at each occupied tick. Across 3,185 archived wave runs the six windows supply 19,110 observations. We calculate the remainder separately for each run before averaging.
+
+Under Adaptive on 6Z with PIBT, the last window averages 384.61 unfinished orders (Fig.~\ref{fig:s2}(a)). Clearance takes 640.35 ticks on average. The area under the backlog during clearance gives 45.1 order-ticks per arrival in panel (b).
+
+\clearpage
+\fig{2}{Continuous waves on 6Z (T3, 20 streams per planner). (a) Mean unfinished orders in six successive 300-tick windows. Pre-pickup work comprises $U+I$. (b) Order-ticks accumulated after arrivals stop, divided by all arrivals on each stream. Symbols show the mean and whiskers the range across streams.}
+
+\subsection{Matched orders}
+
+The 30,531 requests recur across four policies, two service conditions and two planners (320 histories). Table~\ref{tab:matched} pools counts and gives each stream equal weight for durations.
+
+\begin{table}[!htbp]\tformat
+\caption{Slowdown results. Wins count shifts with a lower group mean out of 20. Faster, tied and slower count orders. Gain and loss are ticks per group order. We divide savings and losses by \emph{all} orders in the group within each shift, then average.}\label{tab:matched}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrrrr@{}}
+\toprule
+Planner & Change & Group & Wins & Faster & Tied & Slower & Gain & Loss\\
+\midrule
+\rows matched.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+With PIBT, Two delays 32.18\% of orders outside bank 0 (32.16\% with equal stream weights). While Fig.~5 of the article covers the full shift, for arrivals in $[200,700)$ alone Adaptive adds 52.53 and 37.70 ticks relative to Static for the 2,298 bank 0 orders under PIBT and TG-PIBT, whereas the 10,624 other orders gain 60.81 and 10.84; all 20 streams agree in sign.
+
+\clearpage
+\paragraph{Service by original bank}
+Two minus Adaptive by primary bank (0--5), giving each shift equal weight, is $-235.78$, $-49.30$, $-40.47$, $-56.98$, $-11.55$, $-15.10$ ticks under PIBT and $-230.00$, $-17.93$, $-21.72$, $-38.16$, $+2.46$, $+0.58$ under TG-PIBT.
+
+For arrivals in $[200,700)$, bank 1 saves 20.13 and 10.36 ticks per order in banks 1--5. Banks 2--5 lose 5.90 and 6.49 on the same denominator (losses on 15 and 19 shifts). Net savings average 14.23 and 3.86 (18 and 12 shifts improve), versus 32.10 and 22.90 in normal service. Equal bank weights yield a 1.48-tick loss under TG-PIBT.
+
+Per full-shift order in banks 2--5, arrivals before, during and after the slowdown contribute $-0.26$, $+3.37$, $-38.48$ ticks under PIBT and $+0.11$, $+3.69$, $-21.90$ under TG-PIBT. The last cohort gains on all 20 shifts.
+
+\subsection{Reopening and the conditional minimum}
+
+With $S_f=2$, $d_f=16$ and $\ell=8$, Proposition~1 gives zero for $[200,700)$ on all 120 paths (ZoneCap, Static and Adaptive). Waiting through assignment at other banks ranges from 2,514 to 61,423 order-ticks.
+
+By Theorem~3 the minimum pending count after each scan, including empty scans, is
+\begin{equation}
+ q_t=\min\left\{q_{t-1}+a(t),\
+ \left[B(t)-L(t)-\left\lceil\pos{K(t)-L(t)}/\alpha\right\rceil\right]_+\right\},\qquad q_{-1}=0 .
+\end{equation}
+The first term preserves earlier admissions. Omitting it overstates minimum waiting by 6,858 and 30,394 order-ticks on Adaptive's PIBT and TG-PIBT histories.
+
+Bank 0 attains its minimum of 1,315,455 order-ticks under TG-PIBT. PIBT gives 1,134,825 against 1,134,824. At tick 1069 of stream 80009, bank 0 starts with 41 commitments (20 loaded, limit 48). Order 1136 for bank 2 fills zone 3. Order 1365 waits one tick. Order 1366 enters from another zone, leaving 42 commitments.
+
+To save that tick, swap release times of orders 1308 and 1312 (1068 and 1076), both for bank 3. Order 1365 enters at 1069. Scan scheduled releases first at \emph{each} tick, placing 1167 ahead of 1145 at 1072 to preserve dispatch. No eligible order remains. Fixed dispatch moves the wait to assignment, leaving delivery unchanged. Rematching could alter the trips.
+
+Adaptive reopens at the first eligible bank test on all 40 paths. On TG-PIBT stream 80000 at tick 201, 23 loaded and three awaiting pickup give 24.05. Pickups add 1.95. At limit six, deliveries 21 and 22 at tick 388 reopen the bank.
+
+\paragraph{Separating the limit and the service path}
+Write $M(X_j,K)=\sum_t q_t$ for bank 0 given arrivals, pickups and deliveries $X_j$ and limits $K$. For Adaptive ($A$) or Static ($S$), let $e_j=\sum_t Q_j(t^+)-M(X_j,K_j)$. Since $K_A\le b=K_S$, both histories are feasible at $b$. Subtraction gives
+\begin{equation}
+\begin{aligned}
+\sum_t \bigl[Q_A(t^+)-Q_S(t^+)\bigr]
+ &=\underbrace{M(X_A,K_A)-M(X_A,b)}_{\text{limit at Adaptive events}}
+  +\underbrace{M(X_A,b)-M(X_S,b)}_{\text{events at nominal limit}} +e_A-e_S .
+\end{aligned}
+\end{equation}
+Per bank 0 order, averaged over streams, the terms are $48.608$, $20.550$, $-0.043$ under PIBT and $75.738$, $-28.719$, $0$ under TG-PIBT. Raising limits cannot raise $q_t$ by induction. Reversing the substitution fails on all 40 Static paths: on PIBT stream 80000 at tick 229, 101 pickups require at least 101 prior releases, but only 99 are possible. Adaptive and Static diverge in release within three ticks of the first signal above four on 16 PIBT and four TG-PIBT streams.
+
+\paragraph{Contributions by receiving bank}
+Among orders originally due outside bank 0 ($H_s$ on shift $s$), those staying at their primary bank contribute
+\[
+ \frac1n\sum_s \frac1{|H_s|}\sum_{i\in H_s}
+ (W_{i,\mathrm{Adaptive}}-W_{i,2})\mathbf 1\{w_{i,2}=w_i^0\}.
+\]
+Using $\ne$ gives the contribution of redirected orders. The two contributions are 21.989 and 16.784 ticks under PIBT and 9.125 and 9.030 under TG-PIBT. This split conditions on the destination Two chose.
+
+\clearpage
+\section{Transfer and operating conditions}\label{sec:s5}
+
+\fig{3}{ResMP minus ZoneCap for (a) short demand and (b) wave delivery times and (c) spillover. Negative favors ResMP. Means have pointwise 95\% BCa intervals. The open square marks the interval spanning zero. Untested cells lack estimates. PIBT (P) and TG-PIBT (TG) use 20 streams each. RHCR-PP (RH) uses 15, with only R5 for short 6Z demand.}
+
+The 25 comparisons in Fig.~\ref{fig:s3} vary the layout and motion planner. On Kiva in waves, ResMP saves 514.25 ticks with PIBT, 707.37 with TG-PIBT and 449.23 with RHCR-PP. For short demand on Narrow, the difference changes sign. The intervals are $[5.42,10.50]$ under PIBT and $[-10.72,-2.06]$ under TG-PIBT.
+
+\subsection{Paired runs and numerical sensitivity}
+
+\paragraph{Order streams and event histories}
+Across 8,925 normal and slowdown pairs, the external orders match exactly. We compare events strictly before tick 200, recording release, assignment, pickup and delivery times, the receiving cell once released and the robot once assigned. All 2,925 pairs without learning agree. Among fitted controllers in the benchmark, differences occur in 121 of 750 ResMP pairs, none of 600 ResMP2 pairs and 7 of 450 FlowGate-v4 pairs. In sensitivity runs the corresponding counts for ResMP and ResMP2 are 263 and 34 out of 2,100 each. The analysis retains all pairs.
+
+Early numerical differences can alter discrete decisions. For example, under PIBT with ResMP (seed 80003, fit 1731), the two runs exchange the robots assigned to orders 220 and 233 at tick 180. The recorded actions through that decision differ by at most $1.2\times10^{-7}$ per coordinate. Replaying either action sequence on both branches preserves their common prefix. The coupling argument in Appendix B assumes identical numerical inference.
+
+\paragraph{Single-stream replay}
+Originally, 33 of 520 T3 slowdown pairs with fitted policies differ before tick 200. We reran all 1,040 branches independently with one central processing unit (CPU) thread, batch size one and deterministic operations (PyTorch 2.15.0). Early actions and events now agree in every pair. Replacing the fitted-policy outcomes in the 22 corresponding T3 contrasts preserves every mean difference's sign. The largest absolute shift is 4.68 ticks (TG-PIBT, ResMP versus FlowGate-v4 spillover). Against workload control, ResMP's TG-PIBT spillover difference changes from $-3.58$ to $-2.77$ ticks. TG-PIBT ResMP2 fits miss the 80-tick target on three to five shifts each in this replay.
+
+\paragraph{Normal service as a repeated baseline}
+Each of the twelve exposure settings in suite S2 has a normal replay. For each method, planner, fit and stream, we replace those twelve baseline outcomes by their average. The largest absolute change in the 120 spillover estimates is 0.94 ticks. No sign changes. The comparison measures sensitivity to variation on the normal branch only.
+
+\subsection{Fleet size and slowdown exposure}
+
+\fig{4}{Fleet size in waves (S1, ten streams per point). L1 arrival rates differ (PIBT 1.27425, TG-PIBT 1.6145 orders per tick). (a) Deliveries in $[200,1800)$ per tick. (b) Mean delivery time including clearance. Bands mark 160 robots.}
+
+The five fleet sizes in Fig.~\ref{fig:s4} use demand and release settings for 160 robots. For ResMP2 under PIBT, raising the fleet from 200 to 240 increases departures during demand from 1.1638 to 1.1647 per tick and also raises mean delivery time from 192.33 to 194.18 ticks. The reference 6Z layout has 212 dedicated parking places. With 240 robots, 28 start on distinct nonstation apron cells.
+
+\fig{5}{Orders originally due outside bank 0 (suite S2, ten matched streams). (a) Slowdown minus normal delivery time. A minus sign marks faster delivery. Columns give the service duration as a multiple of four ticks. Rows give the length of exposure from tick 200. (b) Absolute delivery times for the two outlined cells.}
+
+In Fig.~\ref{fig:s5}(a) 16 of 120 estimates are negative (range $-5.25$ to $559.57$ ticks). With sixfold service for 1,000 ticks under TG-PIBT in panel (b), replacing ResMP by ResMP2 raises the increment from 2.64 to 19.35 ticks while cutting disrupted delivery time from 96.59 to 84.81.
+
+\subsection{Review frequency and bank limits}
+
+\fig{6}{Extra ticks (S4a,b). (a,c) Wave (origin cap through delivery, 120-tick reviews) minus Adaptive (zone and bank checks each tick) on 6Z. (b,d) Excess over each 12Z Adaptive grid minimum (ring). Ten streams per setting. R1--R6 weighted equally. Scales differ.}
+
+Adding the reference in Fig.~\ref{fig:s6}(a,c) recovers Wave's mean. Wave and Adaptive limit different resources. Under TG-PIBT, extending Wave's period from 60 to 180 ticks raises the short mean from 445.89 to 596.44 ticks but lowers the wave mean from 1,071.20 to 822.27. On 12Z the best bank multiplier falls from 1.50 to 1.25 under TG-PIBT and from 2.00 to 1.00 under PIBT.
+
+\section{Fees and service penalties}\label{sec:s6}
+
+\subsection{The choice of operating rule}
+
+Suite S3 uses seeds 90200--90209 at each concentration. Table~\ref{tab:envelope} minimizes $\bar W_j+\rho r_j$ on $[0,400]$ across four versions of Adaptive. Fixed (1) retains primary destinations. Two (2) offers one backup, Three (3) both other banks on the same side and All every bank.
+
+
+
+\paragraph{A charge for crossing the warehouse}
+Charge $\delta$ if the primary and receiving banks lie on opposite sides. At $p_{\rm hot}=0.65$, $\rho=300$, $\gamma=0$ in the PIBT slowdown, All shifts 4,822 orders away from bank 0's side and 1,725 the other way. Costs are 380.03, 373.14, 400.14 and $353.96+0.41804\delta$. At $\delta=50$, Two wins on mean cost and on five shifts. Charging instead for pickup and unloading on opposite sides gives All 377.57 and Two 386.01.
+
+\paragraph{If a different controller is available}
+ResMP and ResMP2 cost 366.86 and 377.77, averaging five fits per stream. Neither crosses sides. At $\delta=50$ three fits favor ResMP and two favor Two among six rules. At $p_{\rm hot}=0.40$ and $\rho=180$, ResMP wins for slowdown probabilities $0.0951<q<0.4386$ (Section~7.3). At $p_{\rm hot}=0.65$, $S=600$ and $\rho=400$ in the slowdown, Two's PIBT interval narrows to $1.789<\gamma<3.154$. Under TG-PIBT, Fixed, ResMP2 and All win in succession.
+
+\clearpage
+\begin{table}[!htbp]\tformat
+\caption{Least-cost rules as the fee rises from 0 to 400 with no tardiness premium. Adjacent rules tie at the reported crossing before rounding. Each setting uses ten common streams.}\label{tab:envelope}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrll@{}}
+\toprule
+Demand & Planner & $p_{\rm hot}$ & Sequence & Fee at switch (ticks per reassignment)\\
+\midrule
+\rows envelope.tex
+\bottomrule
+\end{tabular*}
+\tnote{Rules 1, 2, 3 and All offer the primary bank alone, one backup, two backups and all banks, respectively. L1 denotes waves. L2 uses the standard slowdown schedule with varying concentration.}
+\end{table}
+
+\subsection{Sensitivity of the fee interval}
+
+We draw ten streams with replacement, keeping the four outcomes together. For each set of averages we intersect the fees at which rule 2 strictly beats every rival with $[0,400]$. An isolated tie contributes zero width. A single generator (seed 20261212) supplies 10,000 draws per row of Table~\ref{tab:width} in order. Percentiles use linear interpolation and retain zeros.
+
+\begin{table}[!htbp]\tformat
+\caption{Fee intervals during a slowdown at zero premium. $L_{\mathrm{All}}$ and $U_\rho$ compare rule 2 with All and rule 1. Bounds and widths are in ticks per reassignment. Widths account for rule 3 and the range $[0,400]$. The last column counts draws with nonzero width.}\label{tab:width}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Planner & $p_{\rm hot}$ & $L_{\mathrm{All}}$ & $U_\rho$ & Width & 2.5\% & 97.5\% & Positive\\
+\midrule
+\rows width.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+At 0.20 and 0.40 the interval survives every paired draw. At 0.65 under PIBT only eight draws yield a positive width. None do in the other high-concentration cases. For each of these four settings, $L_{\mathrm{All}}>U_\rho$ on ten-shift means. Individual shifts can differ. Under PIBT at 0.65 and $\rho=320$, Two beats All 372.31 to 376.32 on shift 90206 but loses 383.16 to 368.14 on average.
+
+Separately, the shift in Section~7.3 from Fixed to Two at slowdown probability 0.3917 assumes four available rules. For this pair, the 2.5th and 97.5th percentiles of the crossing are 0.310 and 0.467 using the paired draws of Table~\ref{tab:premiums}.
+
+\clearpage
+\subsection{Tardiness and the entry penalty}
+
+Write $A_j=\overline W_j+\gamma\overline T_j(S)$, where mean tardiness counts on-time orders as zero. All samples and resamples here satisfy $0=r_1<r_2<\min(r_3,r_{\mathrm{All}})$. Some fee $\rho\ge0$ strictly favors rule 2 if and only if
+\begin{equation}
+ \frac{A_1-A_2}{r_2}>
+ \max\left\{0,\frac{A_2-A_3}{r_3-r_2},\frac{A_2-A_{\mathrm{All}}}{r_{\mathrm{All}}-r_2}\right\}.
+\end{equation}
+Entry is the infimum of feasible $\gamma\ge0$. We retain upper bounds from negative slopes, test constant inequalities directly and compare costs inside each nonempty interval. A finite positive entry entails a tie.
+
+\begin{table}[!htbp]\tformat
+\caption{Entry penalties during slowdowns. A dash in the Contact column indicates a strict fee interval at zero premium. Percentiles refer to the entry penalty over 10,000 paired draws.}\label{tab:premiums}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Planner & $p_{\rm hot}$ & Entry $\gamma$ & Contact $\rho$ & 2.5\% & 97.5\% & Empty & Bounded\\
+\midrule
+\rows premiums.tex
+\bottomrule
+\end{tabular*}
+\tnote{The deadline is 600 ticks. Entry $\gamma$ is dimensionless and contact $\rho$ is in ticks per reassignment. Empty counts draws in which no penalty admits a strict fee interval. Bounded counts nonempty draws with a finite upper penalty. All remaining draws have a nonempty set of penalties extending to infinity.}
+\end{table}
+
+Table~\ref{tab:premiums} uses seed 20261213 in row order. The inverse empirical distribution counts an empty set as $+\infty$. Under PIBT at 0.85 the sample interval extends from just above 3.570 to infinity. Of 10,000 draws, 962 yield no interval and 3,627 a bounded one. Dropping empty sets would remove the infinite upper percentile. Under TG-PIBT only 60 sets are empty and the upper percentile is 34.162.
+
+\paragraph{A fixed quote}
+At $\rho=400$ and $p_{\rm hot}=0.65$, solving $C_k-C_2>0$ against every rival gives premium intervals of $(1.432,3.154)$ under PIBT and $(5.498,24.250)$ under TG-PIBT. At $\gamma=2$ the four PIBT means are 441.42, 424.27, 458.63 and 424.86 ticks per arrival. Rule 2 wins strictly in 5,607 of the 10,000 paired draws in Table~\ref{tab:premiums}. The 2.5th and 97.5th percentiles for the cheapest rival minus rule 2 are $-10.21$ and 9.83 ticks, using linear interpolation. Selecting the cheapest rule on nine shifts and applying it to the omitted shift gives a mean cost of 430.44. It is cheapest on the omitted shift only once. The ten selection subsets overlap.
+
+\paragraph{Repricing the same orders at a shorter deadline}
+Substitute 450 for 600 at $p_{\rm hot}=0.85$ during the slowdown. In the ten-stream means under PIBT, the constraints $U_\rho>L_{\mathrm{All}}$ and $U_\rho>L_3$ require, respectively,
+\[
+ (191.072-154.015)\gamma>542.034-304.960,\qquad
+ (252.301-191.072)\gamma<304.960-67.897 .
+\]
+Thus $\gamma$ must be both above 6.398 and below 3.872 (rounded). Under TG-PIBT, $U_\rho-L_3=-98.715-33.265\gamma$ is negative for every $\gamma\ge0$. Neither planner admits a strict interval. It is empty in 6,196 and 9,869 of the 10,000 resamples, respectively, reusing the stream indices in Table~\ref{tab:premiums}. In 5,234 PIBT and 9,809 TG-PIBT draws, only the 600-tick deadline permits an interval. No draw admits one solely at 450.
+
+\paragraph{A different controller}
+At 450 with PIBT, $p_{\rm hot}=0.85$, $\gamma=5.5$ and $\rho=1{,}360$, ResMP2 beats Three by 0.25 ticks per order on the six-rule means. ResMP2 wins on no individual stream and in two of ten leave-one-out averages. Using a single common fit for ResMP and ResMP2, only seed 1731 selects ResMP2. Two other fits select Three and two select ResMP.
+
+\clearpage
+\section{Computation and replication}\label{sec:s7}
+
+\fig{7}{ResMP timing for PIBT (P) and TG-PIBT (TG). (a,b) CPU and GPU each use 200 passes after 20 warm-ups (checkpoint 731). Heights show square roots of counts in $1/30$-ms bins on a common scale. Both quantiles include calls above 3.5 ms, shown separately. (c) Outer planner calls per simulation tick (excluding guidance updates and priority sorting). T3 covers 6Z, T4 covers Narrow, 8Z and 12Z, and T5 covers Kiva.}
+
+\paragraph{Timing}
+Figure~\ref{fig:s7} reports 4,000 forward passes with a fixed single-precision input resident on each device. The CPU uses two threads. We synchronize calls on the RTX 4090. On 12Z with TG-PIBT the 95th percentiles are 3.11 ms on the CPU and 2.50 ms on the graphics processing unit (GPU) for one update every 20 ticks. Per executed tick, outer planner calls average 0.717 ms, excluding guidance updates and priority sorting. The movement routine including checks averages 1.891 ms. Neither timer covers a full control cycle.
+
+\paragraph{Checks on the release tests}
+For integer limits $K=4,\ldots,512$ and weights $1,7/20$, all 507,764 splits of $\lceil K/\alpha\rceil$ between loaded and pre-pickup orders reject another admission. All 1,018 purely pre-pickup predecessors admit one. At fixed $0\le L<K$ and $p=\lceil(K-L)/\alpha\rceil$, decisions at $p-1,p$ agree with rational arithmetic for 262,644 triples $(\alpha,K,L)$ under separate and fused binary32 evaluation. These checks take the limit as given.
+
+\paragraph{Evidence and reproduction}
+All 24,767 benchmark and 16,620 sensitivity runs cleared with zero recorded movement assertion failures. The simulator executed 14,602,060,360 robot-ticks, including 205,106,320 after clearance in final blocks. The separate physical checks cover 667,982,040 robot-ticks, including 659,102,080 under RHCR-PP and none from T3. Records include 8,925 pairs of early histories, 43,200 training scores and 1,040 CPU runs. Native replay matched all 320 histories for ZoneCap, Static, Adaptive and Two (last three in Fig.~5 of the article) on 6Z. The 40 Adaptive slowdown runs supply 58,056 service observations. The accompanying analysis files include destinations for all 140 runs used to price cross-side transfers, including the fitted policies. The archive omits full training states and trajectories outside these subsets.
+
+\end{document}
