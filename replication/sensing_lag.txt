@@ -1,0 +1,19 @@
+Completion-only sensing control (160 runs; 80/80 normal runs match locked raw_sha256)
+
+PIBT
+  Static                 mean=222.75 b0=310.33 ot=201.17 d0=195.32 spill=77.73
+  Adaptive (comp-only)   mean=182.18 b0=330.42 ot=145.74 d0=215.41 spill=22.31 cut_med=218.0 min_med=304.0 tight=18/20 slack=46
+  Adaptive (exact-rem)   mean=179.31 b0=329.63 ot=142.37 d0=214.62 spill=18.94
+  Two (comp-only)        mean=103.50 b0=95.91 ot=105.35 d0=22.58 spill=19.33 reb=37.72 cut_med=218.0 min_med=305.0
+  Two (exact-rem)        mean=101.70 b0=93.86 ot=103.60 d0=20.52 spill=17.58 reb=37.63
+  Spillover retention=94.28% | d_spill mean=+3.36 max=+29.23 (seed 80008) | d_mean max=+24.24 (seed 80008)
+  Two vs Adaptive (comp-only) bank0 delta diff=-192.83
+
+TG-PIBT
+  Static                 mean=136.58 b0=281.68 ot=100.90 d0=183.08 spill=5.62
+  Adaptive (comp-only)   mean=136.25 b0=305.32 ot=94.71 d0=206.72 spill=-0.58 cut_med=217.0 min_med=271.5 tight=20/20 slack=0
+  Adaptive (exact-rem)   mean=136.23 b0=306.00 ot=94.53 d0=207.39 spill=-0.76
+  Two (comp-only)        mean=76.42 b0=76.00 ot=76.51 d0=16.24 spill=10.17 reb=45.59 cut_med=218.5 min_med=273.0
+  Two (exact-rem)        mean=76.32 b0=76.00 ot=76.37 d0=16.24 spill=10.04 reb=45.46
+  Spillover retention=97.16% | d_spill mean=+0.18 max=+4.09 (seed 80019) | d_mean max=+2.22 (seed 80019)
+  Two vs Adaptive (comp-only) bank0 delta diff=-190.49

@@ -1,0 +1,51 @@
+Additional checks of the recorded evaluations
+ T3 physical robot-ticks 0
+ Physical robot-ticks {'PIBT': 4667920, 'RHCR-PP': 659102080, 'TG-PIBT': 4212040} RHCR-PP percent 98.670629
+ Distinct ordered seed/difference vectors 162 reused [['F1_PIBT_mean_o2d_AdaptiveDwell-PhaseCap_ZoneCap', 'F1_PIBT_ph_zc'], ['F1_TG-PIBT_mean_o2d_AdaptiveDwell-PhaseCap_ZoneCap', 'F1_TG_ph_zc']]
+Continuous waves, runs and windows 3185 19110
+  PIBT overall saving and tails per arrival, tail share (%) [439.340242, 298.928313, 47.594962, 57.206995]
+  TG-PIBT overall saving and tails per arrival, tail share (%) [957.608802, 749.287637, 60.505173, 71.927332]
+T3 PIBT
+  Changes in bank 0 extra delay, JSQ vs CONWIP and Two vs Adaptive [-180.119097, -194.1023021]
+  Slowdown, fee 0 to 400 [(0.0, 'ElasticAll-AdaptiveDwell'), (56.4478218, 'Elastic2-ResMP'), (209.4075542, 'AdaptiveDwell-PhaseCap')]
+  Fee 100, slowdown probability 0 to 1 [(0.0, 'PrimalDual+PhaseCap'), (0.0794531, 'Elastic2-AdaptiveDwell'), (0.2396298, 'Elastic2-ResMP')]
+  Two minus JSQ means {'mean_o2d': -14.4997641, 'rate': 0.0298082, 'bank0_o2d': -30.860753, 'healthy_o2d': -10.5233401}
+  Shifts on which Two is better, by column {'mean_o2d': 18, 'rate': 0, 'bank0_o2d': 20, 'healthy_o2d': 16}
+  Two cheaper than JSQ at 100 16
+  Unrestricted, group average <80, each shift <80 ('Elastic2-ResMP', 'None', 'None')
+  For each eligible choice, cost and bank 0 mean/max {'Elastic2-ResMP': [138.250426, 93.326896, 116.190099]}
+  Choices on leaving out one shift {('Elastic2-ResMP', 'None', 'None'): 20}
+  Lowest cross-shift mean in bank 0 82.801564
+T3 TG-PIBT
+  Changes in bank 0 extra delay, JSQ vs CONWIP and Two vs Adaptive [-197.020642, -191.1587353]
+  Slowdown, fee 0 to 400 [(0.0, 'ElasticAll-AdaptiveDwell'), (27.2813393, 'Elastic2-ResMP'), (49.8709338, 'JSQ-Bind'), (158.7160278, 'FlowGate-ResMP')]
+  Fee 100, slowdown probability 0 to 1 [(0.0, 'FlowGate-ResMP'), (0.1511667, 'JSQ-Bind')]
+  Two minus JSQ means {'mean_o2d': -2.8215177, 'rate': 0.1045174, 'bank0_o2d': -20.5694793, 'healthy_o2d': 1.5019138}
+  Shifts on which Two is better, by column {'mean_o2d': 13, 'rate': 0, 'bank0_o2d': 20, 'healthy_o2d': 7}
+  Two cheaper than JSQ at 100 2
+  Unrestricted, group average <80, each shift <80 ('JSQ-Bind', 'Elastic2-ResMP', 'ElasticAll-AdaptiveDwell')
+  For each eligible choice, cost and bank 0 mean/max {'JSQ-Bind': [114.148844, 96.567968, 122.470395], 'Elastic2-ResMP': [119.36668, 74.502239, 95.806962], 'ElasticAll-AdaptiveDwell': [145.840125, 65.181418, 71.578947]}
+  Choices on leaving out one shift {('JSQ-Bind', 'Elastic2-ResMP', 'ElasticAll-AdaptiveDwell'): 20}
+  Joint check. Fees from 60 to 150, bank 0 target from 76 to 86, both inclusive.
+  Each row covers all shifts and every omission of one shift.
+  JSQ-Bind 21 sets. Maximum service statistic for the constraint unconstrained largest eligible rival count 14 smallest margin 0.397683
+  Elastic2-ResMP 21 sets. Maximum service statistic for the constraint 75.233404 largest eligible rival count 2 smallest margin 2.150709
+  ElasticAll-AdaptiveDwell 21 sets. Maximum service statistic for the constraint 71.578947 largest eligible rival count 0 smallest margin sole feasible choice
+  Without fitted policies, at 100 and a mean target of 80 Elastic2-AdaptiveDwell 121.779067
+  JSQ-Bind cost, bank 0 mean and worst shift [114.148844, 96.567968, 122.470395]
+  Elastic2-ResMP cost, bank 0 mean and worst shift [119.36668, 74.502239, 95.806962]
+  ElasticAll-AdaptiveDwell cost, bank 0 mean and worst shift [145.840125, 65.181418, 71.578947]
+  Elastic2-AdaptiveDwell cost, bank 0 mean and worst shift [121.779067, 75.998489, 93.794304]
+  Lowest cross-shift mean in bank 0 65.181418
+S3 ('PIBT', 0.2) positive intervals by shift 10 of 10 interval for means [33.567707, 139.705748]
+S3 ('PIBT', 0.4) positive intervals by shift 10 of 10 interval for means [141.247333, 248.173765]
+S3 ('PIBT', 0.65) positive intervals by shift 1 of 10 interval for means None
+  Individual intervals {90206: [300.814159, 344.87202]}
+  Cost at 320 in Fixed, Two, Three, All order
+  90206 [384.523105, 372.309304, 400.751078, 376.316697] across shifts [380.033419, 383.160693, 411.838992, 368.143259]
+  Numbers of lowest costs at 320 {'ElasticAll-AdaptiveDwell': 6, 'AdaptiveDwell-PhaseCap': 3, 'Elastic2-AdaptiveDwell': 1}
+S3 ('PIBT', 0.85) positive intervals by shift 0 of 10 interval for means None
+S3 ('TG-PIBT', 0.2) positive intervals by shift 10 of 10 interval for means [10.500234, 87.436723]
+S3 ('TG-PIBT', 0.4) positive intervals by shift 8 of 10 interval for means [87.323822, 156.56154]
+S3 ('TG-PIBT', 0.65) positive intervals by shift 0 of 10 interval for means None
+S3 ('TG-PIBT', 0.85) positive intervals by shift 0 of 10 interval for means None

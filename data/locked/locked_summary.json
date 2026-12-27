@@ -1,0 +1,77 @@
+{
+ "censored": 0,
+ "families": {
+  "F1": {
+   "both": 19,
+   "estimable": 22,
+   "holm_sign_flip": 19,
+   "holm_signed_rank": 19,
+   "improvement_both": 19,
+   "total": 22
+  },
+  "F2": {
+   "both": 14,
+   "estimable": 14,
+   "holm_sign_flip": 14,
+   "holm_signed_rank": 14,
+   "improvement_both": 14,
+   "total": 14
+  },
+  "F3": {
+   "both": 63,
+   "estimable": 66,
+   "holm_sign_flip": 63,
+   "holm_signed_rank": 64,
+   "improvement_both": 62,
+   "total": 66
+  },
+  "F4": {
+   "both": 24,
+   "estimable": 30,
+   "holm_sign_flip": 24,
+   "holm_signed_rank": 24,
+   "improvement_both": 22,
+   "total": 30
+  },
+  "F5": {
+   "both": 20,
+   "estimable": 20,
+   "holm_sign_flip": 20,
+   "holm_signed_rank": 20,
+   "improvement_both": 20,
+   "total": 20
+  },
+  "F6": {
+   "both": 10,
+   "estimable": 12,
+   "holm_sign_flip": 10,
+   "holm_signed_rank": 10,
+   "improvement_both": 9,
+   "total": 12
+  }
+ },
+ "latency_repetitions": 4000,
+ "memberships": {
+  "T1": 3840,
+  "T2": 2160,
+  "T3": 3000,
+  "T4": 12120,
+  "T5": 2745,
+  "T6": 1260,
+  "T6-cadence": 2
+ },
+ "native_planning_layouts": [
+  "W-Kiva-Asym",
+  "W-RMFS-12Z",
+  "W-RMFS-6Z",
+  "W-RMFS-8Z",
+  "W-RMFS-Narrow"
+ ],
+ "native_verified_robot_ticks": 9706353960,
+ "physics_episodes": 1857,
+ "physics_robot_ticks": 662792760,
+ "r1_primary_resmp_exact": 200,
+ "r1_primary_resmp_pairs": 200,
+ "unfinished_orders": 0,
+ "unique_episodes": 24767
+}

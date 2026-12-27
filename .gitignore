@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.so
+*.dylib
+.DS_Store
+.venv/
+.venv-full/
+outputs/
+supplementary/*.spl
+supplementary/*.aux
+supplementary/*.log
+supplementary/*.out
+supplementary/*.toc
+supplementary/*.fls
+supplementary/*.fdb_latexmk

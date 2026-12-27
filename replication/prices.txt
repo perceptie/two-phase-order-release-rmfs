@@ -1,0 +1,48 @@
+Table S6. Each pair gives the left endpoint and the cheapest rule to its right.
+L1 PIBT 0.2 [(0.0, 'Three'), (5.608508, 'Two'), (44.738613, 'Fixed')]
+L1 PIBT 0.4 [(0.0, 'All'), (127.788571, 'Fixed')]
+L1 PIBT 0.65 [(0.0, 'All'), (207.251673, 'Fixed')]
+L1 PIBT 0.85 [(0.0, 'All'), (255.39123, 'Fixed')]
+L1 TG-PIBT 0.2 [(0.0, 'All'), (24.481002, 'Three'), (43.020804, 'Two'), (51.791656, 'Fixed')]
+L1 TG-PIBT 0.4 [(0.0, 'All'), (123.703772, 'Fixed')]
+L1 TG-PIBT 0.65 [(0.0, 'All'), (215.408567, 'Fixed')]
+L1 TG-PIBT 0.85 [(0.0, 'All'), (284.565776, 'Fixed')]
+L2 PIBT 0.2 [(0.0, 'All'), (33.567707, 'Two'), (139.705748, 'Fixed')]
+L2 PIBT 0.4 [(0.0, 'All'), (141.247333, 'Two'), (248.173765, 'Fixed')]
+L2 PIBT 0.65 [(0.0, 'All'), (336.772306, 'Fixed')]
+ Fixed fee 400, premium up to 100 PIBT 4 [(0.0, 'Fixed'), (1.431715, 'Two'), (3.154352, 'All')]
+ Fixed fee 400, premium up to 100 PIBT 6 [(0.0, 'ResMP'), (1.789082, 'Two'), (3.154352, 'All')]
+L2 PIBT 0.85 [(0.0, 'All'), (369.182826, 'Fixed')]
+L2 TG-PIBT 0.2 [(0.0, 'All'), (10.500234, 'Two'), (87.436723, 'Fixed')]
+L2 TG-PIBT 0.4 [(0.0, 'All'), (87.323822, 'Two'), (156.56154, 'Fixed')]
+L2 TG-PIBT 0.65 [(0.0, 'All'), (258.431434, 'Fixed')]
+ Fixed fee 400, premium up to 100 TG-PIBT 4 [(0.0, 'Fixed'), (5.497687, 'Two'), (24.250156, 'All')]
+ Fixed fee 400, premium up to 100 TG-PIBT 6 [(0.0, 'Fixed'), (5.149053, 'ResMP2'), (81.218641, 'All')]
+L2 TG-PIBT 0.85 [(0.0, 'All'), (346.673564, 'Fixed')]
+Before the shift, 0.40, PIBT, fee 180
+4 [(0.0, 'Fixed'), (0.391657, 'Two')]
+6 [(0.0, 'Fixed'), (0.095135, 'ResMP'), (0.438631, 'Two')]
+S7 PIBT 0.2 LAll, U, width [ 33.567707 139.705748 106.138041] percentiles [ 75.10588543 135.27219068] positive 10000
+S8 PIBT 0.2 entry 0.0 contact None percentiles [0. 0.] empty 0 bounded 0
+S7 PIBT 0.4 LAll, U, width [141.247333 248.173765 106.926431] percentiles [ 82.34139141 133.98324112] positive 10000
+S8 PIBT 0.4 entry 0.0 contact None percentiles [0. 0.] empty 0 bounded 0
+S7 PIBT 0.65 LAll, U, width [392.261261 313.759119   0.      ] percentiles [0. 0.] positive 8
+S8 PIBT 0.65 entry 1.358575 contact 395.594325 percentiles [0.51481795 2.30940232] empty 0 bounded 0
+S7 PIBT 0.85 LAll, U, width [542.034022 304.960043   0.      ] percentiles [0. 0.] positive 0
+S8 PIBT 0.85 entry 3.570366 contact 693.389928 percentiles [2.32935316        inf] empty 962 bounded 3627
+ Deadline 450 entry inf empty 6196 only 600 5234 only 450 0
+ U, L3, LAll at zero and their slopes for 450 [304.96004289  67.89695658 542.0340218 ] [191.0719003  252.30122724 154.01477249]
+S7 TG-PIBT 0.2 LAll, U, width [10.500234 87.436723 76.936488] percentiles [66.55995667 86.88982056] positive 10000
+S8 TG-PIBT 0.2 entry 0.0 contact None percentiles [0. 0.] empty 0 bounded 0
+S7 TG-PIBT 0.4 LAll, U, width [ 87.323822 156.56154   69.237718] percentiles [42.35575064 92.76204785] positive 10000
+S8 TG-PIBT 0.4 entry 0.0 contact None percentiles [0. 0.] empty 0 bounded 0
+S7 TG-PIBT 0.65 LAll, U, width [371.392908 193.376901   0.      ] percentiles [0. 0.] positive 0
+S8 TG-PIBT 0.65 entry 4.890016 contact 377.161495 percentiles [3.26888146 6.68853587] empty 0 bounded 0
+S7 TG-PIBT 0.85 LAll, U, width [606.066616 229.993115   0.      ] percentiles [0. 0.] positive 0
+S8 TG-PIBT 0.85 entry 7.021285 contact 712.85616 percentiles [ 6.03205313 34.16239849] empty 60 bounded 0
+ Deadline 450 entry inf empty 9869 only 600 9809 only 450 0
+ U, L3, LAll at zero and their slopes for 450 [229.9931153  328.70824671 606.06661602] [130.35475648 163.61940136  75.21333068]
+Fee 1360, premium 5.5, deadline 450 point strict ResMP2 wins 1 of 1
+ Costs [1250.304666 1252.636469 1245.665161 1246.550123 1280.992327 1245.410919]
+Fee 1360, premium 5.5, deadline 450 shifts strict ResMP2 wins 0 of 10
+Fee 1360, premium 5.5, deadline 450 leave one out strict ResMP2 wins 2 of 10
